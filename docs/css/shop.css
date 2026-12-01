@@ -158,6 +158,56 @@ aside.shop-sidebar h3 {
   transform: none !important;
 }
 
+/* Conditional Inline Marque Filter (Hidden Unless Expanded & > 8 Brands) */
+.marque-filter-wrap {
+  position: relative;
+  margin-bottom: 10px;
+}
+
+.marque-filter-input {
+  width: 100%;
+  padding: 8px 28px 8px 10px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  background: var(--bg-elevated);
+  color: var(--text-main);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  transition: border-color var(--transition-fast);
+}
+
+.marque-filter-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.marque-filter-clear {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px !important;
+  height: 22px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  color: var(--text-muted) !important;
+  font-size: 16px !important;
+  line-height: 1 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: none !important;
+}
+
+.marque-filter-clear:hover {
+  color: var(--accent) !important;
+  background: transparent !important;
+  transform: translateY(-50%) !important;
+}
+
 /* Multi-Select Brand Checkbox List */
 #brandFilter,
 #brandFilter.brand-checkbox-list {
@@ -170,7 +220,7 @@ aside.shop-sidebar h3 {
 }
 
 #brandFilter.brand-checkbox-list.is-expanded {
-  max-height: 360px;
+  max-height: 390px;
   overflow-y: auto;
   padding-right: 4px;
   scrollbar-width: thin;
@@ -297,6 +347,132 @@ aside.shop-sidebar h3 {
 #brandFilter li.is-empty .brand-checkbox-label:hover .brand-name {
   color: var(--text-muted);
   font-weight: 500;
+}
+
+/* Pinned Selected Brands Block */
+#brandFilter li.brand-pinned-header {
+  padding: 6px 10px 3px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  cursor: default;
+  pointer-events: none;
+}
+
+#brandFilter li.is-pinned .brand-checkbox-label {
+  background: rgba(229, 193, 88, 0.08);
+  border: 1px solid rgba(229, 193, 88, 0.25);
+}
+
+#brandFilter li.is-pinned .brand-checkbox-label:hover {
+  background: rgba(229, 193, 88, 0.14);
+}
+
+body.light-mode #brandFilter li.is-pinned .brand-checkbox-label,
+body.light-theme #brandFilter li.is-pinned .brand-checkbox-label {
+  background: rgba(143, 107, 26, 0.08);
+  border-color: rgba(143, 107, 26, 0.28);
+}
+
+body.light-mode #brandFilter li.is-pinned .brand-checkbox-label:hover,
+body.light-theme #brandFilter li.is-pinned .brand-checkbox-label:hover {
+  background: rgba(143, 107, 26, 0.14);
+}
+
+#brandFilter li.brand-section-divider {
+  height: 1px;
+  background: var(--border-subtle);
+  margin: 7px 2px;
+  padding: 0;
+  cursor: default;
+  pointer-events: none;
+}
+
+/* Collapsible Origin Sub-Groups */
+#brandFilter li.brand-group-item {
+  margin-top: 6px;
+  padding: 0;
+  border-radius: var(--radius-xs);
+}
+
+.brand-group-toggle {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 7px 10px !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: var(--radius-xs) !important;
+  color: var(--text-main) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.brand-group-toggle:hover {
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+  background: var(--bg-hover) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.brand-group-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-dim);
+  font-size: 10px;
+}
+
+.brand-group-chevron {
+  display: inline-block;
+  transition: transform 0.2s ease;
+  font-size: 11px;
+  line-height: 1;
+}
+
+#brandFilter li.brand-group-item.is-collapsed .brand-group-chevron {
+  transform: rotate(-90deg);
+}
+
+.brand-group-list {
+  list-style: none;
+  margin: 4px 0 2px;
+  padding: 0 0 0 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-left: 1px solid var(--border-subtle);
+}
+
+#brandFilter li.brand-group-item.is-collapsed .brand-group-list {
+  display: none;
+}
+
+.brand-group-list .brand-checkbox-label {
+  padding: 6px 8px;
+  min-height: 34px;
+}
+
+#brandFilter li.marque-filter-empty {
+  padding: 12px 10px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-dim);
+  text-align: center;
+  cursor: default;
 }
 
 /* + Show all marques / - Show less Button */

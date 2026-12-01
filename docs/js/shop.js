@@ -1,8 +1,17 @@
 // docs/js/shop.js
 let fetchedProducts = []; // Products loaded from PostgreSQL API
-let fetchedBrands = [];   // [{ name, filterValue, key }]
+let fetchedBrands = [];   // [{ name, filterValue, key, origin }]
 let showAllBrands = false;
-const VISIBLE_BRAND_LIMIT = 6;
+let brandSearchQuery = "";
+const TOP_MARQUE_LIMIT = 5;
+const INLINE_SEARCH_THRESHOLD = 8;
+const POPULAR_MARQUE_KEYS = ["porsche", "ferrari", "mclaren", "amg", "bmw"];
+const ORIGIN_GROUP_ORDER = ["German", "Italian", "British", "Japanese", "American", "Other"];
+const collapsedOriginGroups = new Set();
+
+let lastBrandCounts = {};
+let lastTotalScopedCount = 0;
+let lastFeaturedCount = 0;
 
 // Unified filter state (multi-select OR brands + Featured + Sort + Top-Navbar Search)
 const shopFilters = {
@@ -27,6 +36,115 @@ function getBrandDisplayName(filterKey) {
   const cleanKey = (filterKey || "").trim().toLowerCase();
   const match = fetchedBrands.find((b) => b.key === cleanKey);
   return match ? match.name : filterKey;
+}
+
+const ORIGIN_KEYWORDS = {
+  German: [
+    "porsche", "bmw", "amg", "mercedes", "audi", "volkswagen", "vw",
+    "ruf", "brabus", "alpina", "opel", "maybach", "smart", "apollo",
+    "gumpert", "mansory", "techart", "abt"
+  ],
+  Italian: [
+    "ferrari", "lamborghini", "pagani", "maserati", "alfa romeo", "alfa",
+    "lancia", "fiat", "abarth", "dallara", "pininfarina", "de tomaso", "detomaso"
+  ],
+  British: [
+    "mclaren", "aston martin", "aston", "bentley", "rolls-royce", "rolls royce",
+    "rolls", "lotus", "jaguar", "land rover", "range rover", "mini", "tvr",
+    "caterham", "morgan", "ariel", "noble", "gordon murray", "bac", "vauxhall", "mg"
+  ],
+  Japanese: [
+    "nissan", "nismo", "toyota", "gazoo", "lexus", "honda", "acura",
+    "mazda", "subaru", "sti", "mitsubishi", "evo", "suzuki", "infiniti",
+    "datsun", "daihatsu", "isuzu"
+  ],
+  American: [
+    "ford", "shelby", "mustang", "chevrolet", "chevy", "corvette", "camaro",
+    "dodge", "srt", "viper", "jeep", "cadillac", "gmc", "chrysler",
+    "pontiac", "buick", "tesla", "rivian", "lucid", "hennessey",
+    "saleen", "ssc", "czinger", "hummer", "lincoln", "ram", "plymouth"
+  ]
+};
+
+function classifyMarqueOrigin(brand) {
+  const combined = `${brand.filterValue || ""} ${brand.name || ""}`.toLowerCase();
+  for (const origin of ["German", "Italian", "British", "Japanese", "American"]) {
+    const keywords = ORIGIN_KEYWORDS[origin];
+    for (const kw of keywords) {
+      const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      if (new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`).test(combined)) {
+        return origin;
+      }
+    }
+  }
+  return "Other";
+}
+
+function partitionBrands(brandCounts) {
+  const topBrands = [];
+  const pickedKeys = new Set();
+
+  // 1. Prioritize canonical Top 5 popular marques in order
+  POPULAR_MARQUE_KEYS.forEach((popKey) => {
+    if (topBrands.length >= TOP_MARQUE_LIMIT) return;
+    const match = fetchedBrands.find(
+      (b) =>
+        !pickedKeys.has(b.key) &&
+        (b.key === popKey ||
+          (popKey === "amg" && (b.name || "").toLowerCase().includes("amg")))
+    );
+    if (match) {
+      topBrands.push(match);
+      pickedKeys.add(match.key);
+    }
+  });
+
+  // 2. If fewer than 5 canonical marques exist, fill remaining Top 5 slots by product count
+  if (topBrands.length < TOP_MARQUE_LIMIT) {
+    const candidates = fetchedBrands
+      .filter((b) => !pickedKeys.has(b.key))
+      .sort((a, b) => (brandCounts[b.key] || 0) - (brandCounts[a.key] || 0));
+
+    for (const candidate of candidates) {
+      if (topBrands.length >= TOP_MARQUE_LIMIT) break;
+      topBrands.push(candidate);
+      pickedKeys.add(candidate.key);
+    }
+  }
+
+  const remainingBrands = fetchedBrands.filter((b) => !pickedKeys.has(b.key));
+  return { topBrands, remainingBrands };
+}
+
+function matchesMarqueQuery(brand, query) {
+  if (!query) return true;
+  return (
+    (brand.name || "").toLowerCase().includes(query) ||
+    (brand.key || "").includes(query) ||
+    (brand.origin || "").toLowerCase().includes(query)
+  );
+}
+
+function buildBrandCheckboxHtml(brand, count, isSelected, extraClass = "") {
+  const isEmpty = count === 0 && !isSelected;
+  const classes = [
+    extraClass,
+    isEmpty ? "is-empty" : "",
+    isSelected ? "active" : ""
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return `
+    <li data-brand="${safeEscape(brand.filterValue)}" class="${classes}">
+      <label class="brand-checkbox-label">
+        <input type="checkbox" class="brand-checkbox" value="${safeEscape(brand.filterValue)}"${isSelected ? " checked" : ""}${isEmpty ? " disabled" : ""} />
+        <span class="custom-check" aria-hidden="true"></span>
+        <span class="brand-name">${safeEscape(brand.name)}</span>
+        <span class="brand-count">(${count})</span>
+      </label>
+    </li>
+  `;
 }
 
 // 1. Fetch products from the Database
@@ -74,7 +192,7 @@ async function loadProducts() {
   }
 }
 
-// 2. Sidebar Brand Checkbox Builder
+// 2. Sidebar Brand Loader
 async function loadBrandsSidebar() {
   const filterList = document.getElementById("brandFilter");
   if (!filterList) return;
@@ -83,35 +201,14 @@ async function loadBrandsSidebar() {
     const response = await fetch("/api/brands");
     const brands = await response.json();
 
-    fetchedBrands = (Array.isArray(brands) ? brands : []).map((b) => ({
-      name: b.name,
-      filterValue: b.filterValue,
-      key: (b.filterValue || "").trim().toLowerCase()
-    }));
-
-    filterList.innerHTML = `
-      <li data-brand="all" class="brand-option-all active">
-        <label class="brand-checkbox-label">
-          <input type="checkbox" class="brand-checkbox" value="all" checked />
-          <span class="custom-check" aria-hidden="true"></span>
-          <span class="brand-name">All Marques</span>
-          <span class="brand-count" id="brandAllCount"></span>
-        </label>
-      </li>
-    `;
-
-    fetchedBrands.forEach((brand) => {
-      const li = document.createElement("li");
-      li.dataset.brand = brand.filterValue;
-      li.innerHTML = `
-        <label class="brand-checkbox-label">
-          <input type="checkbox" class="brand-checkbox" value="${safeEscape(brand.filterValue)}" />
-          <span class="custom-check" aria-hidden="true"></span>
-          <span class="brand-name">${safeEscape(brand.name)}</span>
-          <span class="brand-count"></span>
-        </label>
-      `;
-      filterList.appendChild(li);
+    fetchedBrands = (Array.isArray(brands) ? brands : []).map((b) => {
+      const normalized = {
+        name: b.name,
+        filterValue: b.filterValue,
+        key: (b.filterValue || "").trim().toLowerCase()
+      };
+      normalized.origin = classifyMarqueOrigin(normalized);
+      return normalized;
     });
   } catch (err) {
     console.error("Brand Load Error:", err);
@@ -163,7 +260,6 @@ function syncUrlWithFilters() {
 // 4. Unified Pipeline: Counts + Filter + Sort + Render + Chips + Drawer State
 function applyShopFilters(shouldSyncUrl = true) {
   // 4a. Compute live brand counts scoped by active Featured + Search filters
-  // (intentionally ignores selected brands so sibling OR checkboxes stay accurate)
   const brandCounts = {};
   let totalScopedCount = 0;
 
@@ -193,6 +289,10 @@ function applyShopFilters(shouldSyncUrl = true) {
     }
     featuredCount++;
   });
+
+  lastBrandCounts = brandCounts;
+  lastTotalScopedCount = totalScopedCount;
+  lastFeaturedCount = featuredCount;
 
   // 4c. Apply all active filters (OR logic across selected brands)
   let results = [...fetchedProducts];
@@ -232,60 +332,149 @@ function applyShopFilters(shouldSyncUrl = true) {
 function updateBrandSidebarUI(brandCounts, totalScopedCount, featuredCount) {
   const filterList = document.getElementById("brandFilter");
   const toggleBtn = document.getElementById("toggleMoreBrandsBtn");
-  const allCountEl = document.getElementById("brandAllCount");
   const featuredCountEl = document.getElementById("featuredFilterCount");
   const featuredInput = document.getElementById("featuredOnlyToggle");
+  const marqueFilterWrap = document.getElementById("marqueFilterWrap");
+  const clearMarqueBtn = document.getElementById("clearMarqueFilterBtn");
 
-  if (allCountEl) allCountEl.textContent = `(${totalScopedCount})`;
   if (featuredCountEl) featuredCountEl.textContent = `(${featuredCount})`;
   if (featuredInput) featuredInput.checked = shopFilters.featuredOnly;
 
-  if (!filterList) return;
-
-  const allLi = filterList.querySelector('li[data-brand="all"]');
-  if (allLi) {
-    const allCheckbox = allLi.querySelector("input.brand-checkbox");
-    const isAllActive = shopFilters.brands.size === 0;
-    allLi.classList.toggle("active", isAllActive);
-    if (allCheckbox) allCheckbox.checked = isAllActive;
+  // Conditional Inline Marque Filter: hidden unless expanded AND > 8 total brands
+  const shouldShowInlineFilter = showAllBrands && fetchedBrands.length > INLINE_SEARCH_THRESHOLD;
+  if (marqueFilterWrap) {
+    marqueFilterWrap.style.display = shouldShowInlineFilter ? "block" : "none";
+  }
+  if (clearMarqueBtn) {
+    clearMarqueBtn.style.display = shouldShowInlineFilter && brandSearchQuery ? "inline-flex" : "none";
   }
 
-  const brandItems = Array.from(filterList.querySelectorAll('li[data-brand]:not([data-brand="all"])'));
+  if (!filterList) return;
 
-  brandItems.forEach((li, index) => {
-    const key = (li.dataset.brand || "").trim().toLowerCase();
-    const count = brandCounts[key] || 0;
-    const isSelected = shopFilters.brands.has(key);
-    const checkbox = li.querySelector("input.brand-checkbox");
-    const countSpan = li.querySelector(".brand-count");
+  const { topBrands, remainingBrands } = partitionBrands(brandCounts);
+  const query = shouldShowInlineFilter ? brandSearchQuery : "";
+  const isAllActive = shopFilters.brands.size === 0;
 
-    if (countSpan) countSpan.textContent = `(${count})`;
-    if (checkbox) {
-      checkbox.checked = isSelected;
-      checkbox.disabled = count === 0 && !isSelected;
+  let htmlParts = [];
+
+  // 1. Always keep "All Marques" reset row at the very top
+  htmlParts.push(`
+    <li data-brand="all" class="brand-option-all${isAllActive ? " active" : ""}">
+      <label class="brand-checkbox-label">
+        <input type="checkbox" class="brand-checkbox" value="all"${isAllActive ? " checked" : ""} />
+        <span class="custom-check" aria-hidden="true"></span>
+        <span class="brand-name">All Marques</span>
+        <span class="brand-count" id="brandAllCount">(${totalScopedCount})</span>
+      </label>
+    </li>
+  `);
+
+  // 2. Pin active selected brands at the top above a subtle divider (never duplicated below)
+  const pinnedBrands = [];
+  shopFilters.brands.forEach((selectedKey) => {
+    const known = fetchedBrands.find((b) => b.key === selectedKey);
+    if (known) {
+      pinnedBrands.push(known);
+    } else {
+      pinnedBrands.push({
+        name: selectedKey,
+        filterValue: selectedKey,
+        key: selectedKey,
+        origin: "Other"
+      });
     }
-
-    li.classList.toggle("is-empty", count === 0 && !isSelected);
-    li.classList.toggle("active", isSelected);
-
-    // Keep top 6 visible by default, or any checked brand so selection never hides
-    const isHidden = !showAllBrands && index >= VISIBLE_BRAND_LIMIT && !isSelected;
-    li.classList.toggle("brand-hidden", isHidden);
   });
 
+  if (pinnedBrands.length > 0) {
+    htmlParts.push(`<li class="brand-pinned-header">Selected</li>`);
+    pinnedBrands.forEach((brand) => {
+      const count = brandCounts[brand.key] || 0;
+      htmlParts.push(buildBrandCheckboxHtml(brand, count, true, "is-pinned"));
+    });
+    htmlParts.push(`<li class="brand-section-divider" aria-hidden="true"></li>`);
+  }
+
+  // 3. Unselected Top 5 Popular Marques
+  const visibleTopBrands = topBrands.filter(
+    (b) => !shopFilters.brands.has(b.key) && matchesMarqueQuery(b, query)
+  );
+  visibleTopBrands.forEach((brand) => {
+    const count = brandCounts[brand.key] || 0;
+    htmlParts.push(buildBrandCheckboxHtml(brand, count, false));
+  });
+
+  // 4. Expanded Collapsible Origin Sub-Groups for remaining marques
+  let expandedMatchCount = 0;
+  if (showAllBrands && remainingBrands.length > 0) {
+    const grouped = {};
+    ORIGIN_GROUP_ORDER.forEach((origin) => {
+      grouped[origin] = [];
+    });
+
+    remainingBrands.forEach((brand) => {
+      if (shopFilters.brands.has(brand.key)) return;
+      if (!matchesMarqueQuery(brand, query)) return;
+      const groupName = ORIGIN_GROUP_ORDER.includes(brand.origin) ? brand.origin : "Other";
+      grouped[groupName].push(brand);
+      expandedMatchCount++;
+    });
+
+    if (expandedMatchCount > 0 && visibleTopBrands.length > 0) {
+      htmlParts.push(`<li class="brand-section-divider" aria-hidden="true"></li>`);
+    }
+
+    ORIGIN_GROUP_ORDER.forEach((origin) => {
+      const items = grouped[origin];
+      if (!items || items.length === 0) return;
+
+      // Auto-open groups while filtering marques; otherwise honor user collapse state
+      const isCollapsed = !query && collapsedOriginGroups.has(origin);
+      const itemsHtml = items
+        .map((brand) => buildBrandCheckboxHtml(brand, brandCounts[brand.key] || 0, false))
+        .join("");
+
+      htmlParts.push(`
+        <li class="brand-group-item${isCollapsed ? " is-collapsed" : ""}" data-origin="${origin}">
+          <button
+            type="button"
+            class="brand-group-toggle"
+            data-origin-toggle="${origin}"
+            aria-expanded="${String(!isCollapsed)}"
+          >
+            <span>${origin}</span>
+            <span class="brand-group-meta">
+              <span>(${items.length})</span>
+              <span class="brand-group-chevron" aria-hidden="true">▾</span>
+            </span>
+          </button>
+          <ul class="brand-group-list">
+            ${itemsHtml}
+          </ul>
+        </li>
+      `);
+    });
+  }
+
+  // Empty search feedback when inline marque filter matches nothing
+  if (query && visibleTopBrands.length === 0 && expandedMatchCount === 0) {
+    htmlParts.push(`<li class="marque-filter-empty">No marques match "${safeEscape(brandSearchQuery)}"</li>`);
+  }
+
+  filterList.innerHTML = htmlParts.join("");
+  filterList.classList.toggle("is-expanded", showAllBrands);
+
+  // Toggle button only appears when total brands exceed Top 5 limit
   if (toggleBtn) {
-    if (brandItems.length > VISIBLE_BRAND_LIMIT) {
+    if (remainingBrands.length > 0) {
       toggleBtn.style.display = "block";
       toggleBtn.setAttribute("aria-expanded", String(showAllBrands));
       toggleBtn.textContent = showAllBrands
         ? "− Show less"
-        : `+ Show all marques (${brandItems.length})`;
+        : `+ Show all marques (${fetchedBrands.length})`;
     } else {
       toggleBtn.style.display = "none";
     }
   }
-
-  filterList.classList.toggle("is-expanded", showAllBrands);
 }
 
 function updateResultsHeading(count) {
@@ -366,6 +555,10 @@ window.clearAllShopFilters = function () {
   shopFilters.featuredOnly = false;
   shopFilters.sort = "default";
   shopFilters.search = "";
+  brandSearchQuery = "";
+
+  const marqueFilterInput = document.getElementById("marqueFilterInput");
+  if (marqueFilterInput) marqueFilterInput.value = "";
 
   const sortSelect = document.getElementById("sortSelect");
   if (sortSelect) sortSelect.value = "default";
@@ -491,13 +684,55 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
       applyShopFilters();
     });
+
+    brandFilterContainer.addEventListener("click", (e) => {
+      const groupBtn = e.target.closest("button[data-origin-toggle]");
+      if (!groupBtn) return;
+
+      const origin = groupBtn.dataset.originToggle;
+      const groupItem = groupBtn.closest(".brand-group-item");
+      if (!origin || !groupItem) return;
+
+      const isNowCollapsed = groupItem.classList.toggle("is-collapsed");
+      groupBtn.setAttribute("aria-expanded", String(!isNowCollapsed));
+      if (isNowCollapsed) {
+        collapsedOriginGroups.add(origin);
+      } else {
+        collapsedOriginGroups.delete(origin);
+      }
+    });
   }
 
   const toggleMoreBtn = document.getElementById("toggleMoreBrandsBtn");
   if (toggleMoreBtn) {
     toggleMoreBtn.addEventListener("click", () => {
       showAllBrands = !showAllBrands;
+      if (!showAllBrands) {
+        brandSearchQuery = "";
+        const marqueInput = document.getElementById("marqueFilterInput");
+        if (marqueInput) marqueInput.value = "";
+      }
       applyShopFilters(false);
+    });
+  }
+
+  const marqueFilterInput = document.getElementById("marqueFilterInput");
+  if (marqueFilterInput) {
+    marqueFilterInput.addEventListener("input", () => {
+      brandSearchQuery = marqueFilterInput.value.trim().toLowerCase();
+      updateBrandSidebarUI(lastBrandCounts, lastTotalScopedCount, lastFeaturedCount);
+    });
+  }
+
+  const clearMarqueBtn = document.getElementById("clearMarqueFilterBtn");
+  if (clearMarqueBtn) {
+    clearMarqueBtn.addEventListener("click", () => {
+      brandSearchQuery = "";
+      if (marqueFilterInput) {
+        marqueFilterInput.value = "";
+        marqueFilterInput.focus();
+      }
+      updateBrandSidebarUI(lastBrandCounts, lastTotalScopedCount, lastFeaturedCount);
     });
   }
 
@@ -577,6 +812,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (window.innerWidth > 992) closeFilterDrawer();
   });
 
-  await loadBrandsSidebar(); // 1st: Build the checkbox sidebar
-  await loadProducts();      // 2nd: Load products + apply URL filters
+  await loadBrandsSidebar(); // 1st: Load brands & classify origin groups
+  await loadProducts();      // 2nd: Load products + apply URL filters + render UI
 });
