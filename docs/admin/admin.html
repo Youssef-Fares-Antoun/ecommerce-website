@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
   
   <!-- Absolute paths matching the separated Express directory structure -->
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/style.css?v=7">
   <link rel="stylesheet" href="/css/profile.css"> 
   
   <script src="/admin/admin.js?v=5" defer></script>
@@ -30,7 +30,7 @@
     }
     .admin-container {
       max-width: 1400px !important;
-      margin: 110px auto 40px auto !important;
+      margin: 32px auto 40px auto !important;
       display: flex !important;
       flex-direction: row !important;
       flex-wrap: nowrap !important;
@@ -142,6 +142,71 @@
       vertical-align: middle !important;
     }
 
+    /* Scoped Admin Navbar Styling (Desktop + Base) */
+    header.navbar.glass-nav .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    header.navbar.glass-nav .logo > a {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    header.navbar.glass-nav .admin-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.6rem;
+      font-family: var(--font-brand, 'Syncopate', sans-serif);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      background: rgba(229, 193, 88, 0.08);
+      padding: 4px 8px;
+      border-radius: 3px;
+      white-space: nowrap;
+      line-height: 1.1;
+      flex-shrink: 0;
+    }
+    body.light-mode header.navbar.glass-nav .admin-badge,
+    body.light-theme header.navbar.glass-nav .admin-badge {
+      background: rgba(143, 107, 26, 0.08);
+    }
+    header.navbar.glass-nav nav.nav-links a.storefront-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 14px;
+      border: 1px solid var(--accent);
+      border-radius: 3px;
+      color: var(--accent);
+      background: transparent;
+      white-space: nowrap;
+      line-height: 1.1;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    header.navbar.glass-nav nav.nav-links a.storefront-link::after {
+      display: none;
+    }
+    header.navbar.glass-nav nav.nav-links a.storefront-link:hover {
+      background: var(--accent);
+      color: var(--bg-deep);
+      border-color: var(--accent);
+    }
+    header.navbar.glass-nav .icons {
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    header.navbar.glass-nav a.user-icon {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      font-size: 16px;
+      line-height: 1;
+    }
+
     /* ========================================== */
     /* TABLET & MOBILE RESPONSIVENESS             */
     /* ========================================== */
@@ -155,7 +220,7 @@
     @media (max-width: 1024px) {
       .admin-container {
         flex-direction: column !important;
-        margin: 90px auto 30px auto !important;
+        margin: 20px auto 30px auto !important;
         padding: 0 14px !important;
         gap: 20px !important;
       }
@@ -288,37 +353,115 @@
 
     @media (max-width: 768px) {
       header.navbar.glass-nav {
-        padding: 10px 14px !important;
-        display: flex !important;
-        flex-wrap: wrap !important;
-        justify-content: space-between !important;
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto !important;
+        grid-template-rows: auto auto !important;
         align-items: center !important;
+        row-gap: 10px !important;
+        column-gap: 10px !important;
+        padding: 12px 14px !important;
+        min-height: auto !important;
+        height: auto !important;
+        width: 100% !important;
+        max-width: 100vw !important;
+        overflow: hidden !important;
+      }
+      header.navbar.glass-nav .logo {
+        display: contents !important;
+      }
+      header.navbar.glass-nav .logo > a {
+        grid-row: 1 !important;
+        grid-column: 1 !important;
+        justify-self: start !important;
+        align-self: center !important;
+        font-family: var(--font-brand, 'Syncopate', sans-serif) !important;
+        font-weight: 700 !important;
+        text-transform: uppercase !important;
+        font-size: 1.05rem !important;
+        letter-spacing: 0.14em !important;
+        line-height: 1 !important;
+        white-space: nowrap !important;
+        margin: 0 !important;
+      }
+      header.navbar.glass-nav .icons {
+        grid-row: 1 !important;
+        grid-column: 2 !important;
+        justify-self: end !important;
+        align-self: center !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        flex: none !important;
+        width: auto !important;
         gap: 8px !important;
+        margin: 0 !important;
+        order: unset !important;
       }
-      header.navbar .logo {
-        display: flex !important;
-        align-items: center !important;
-        flex-wrap: wrap !important;
-        gap: 6px !important;
-        font-size: 1.2rem !important;
+      header.navbar.glass-nav .admin-badge {
+        grid-row: 2 !important;
+        grid-column: 1 !important;
+        justify-self: start !important;
+        align-self: center !important;
+        margin: 0 !important;
+        font-size: 0.6rem !important;
+        letter-spacing: 0.08em !important;
+        padding: 5px 8px !important;
+        white-space: nowrap !important;
+        max-width: 100% !important;
       }
-      header.navbar .logo span {
-        margin-left: 4px !important;
-      }
-      header.navbar .nav-links {
-        display: flex !important;
+      header.navbar.glass-nav nav.nav-links {
+        grid-row: 2 !important;
+        grid-column: 2 !important;
+        justify-self: end !important;
+        align-self: center !important;
         position: static !important;
+        top: auto !important;
+        left: auto !important;
+        right: auto !important;
+        transform: none !important;
+        transition: none !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        flex: none !important;
         width: auto !important;
         height: auto !important;
-        background: transparent !important;
+        min-height: 0 !important;
         padding: 0 !important;
-        flex-direction: row !important;
+        margin: 0 !important;
+        gap: 0 !important;
+        background: transparent !important;
+        border: none !important;
+        border-top: none !important;
+        overflow: visible !important;
+        z-index: auto !important;
+        order: unset !important;
       }
-      header.navbar .nav-links a {
-        font-size: 0.75rem !important;
+      header.navbar.glass-nav nav.nav-links a,
+      header.navbar.glass-nav nav.nav-links a.storefront-link {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: auto !important;
+        max-width: 100% !important;
+        white-space: nowrap !important;
+        text-align: center !important;
+        font-size: 0.62rem !important;
+        letter-spacing: 0.08em !important;
+        line-height: 1.1 !important;
         padding: 6px 10px !important;
-        border: 1px solid var(--border-subtle) !important;
-        border-radius: 4px !important;
+        margin: 0 !important;
+        border: 1px solid var(--accent) !important;
+        background: transparent !important;
+        color: var(--accent) !important;
+        border-radius: 3px !important;
+      }
+      header.navbar.glass-nav nav.nav-links a:hover,
+      header.navbar.glass-nav nav.nav-links a:active {
+        background: var(--accent) !important;
+        color: var(--bg-deep) !important;
+        border-color: var(--accent) !important;
       }
       .admin-stats-grid {
         flex-direction: column !important;
@@ -428,6 +571,28 @@
         margin: 3px 2px !important;
       }
     }
+
+    @media (max-width: 380px) {
+      header.navbar.glass-nav {
+        padding: 10px 12px !important;
+        column-gap: 8px !important;
+      }
+      header.navbar.glass-nav .logo > a {
+        font-size: 0.95rem !important;
+        letter-spacing: 0.12em !important;
+      }
+      header.navbar.glass-nav .admin-badge {
+        font-size: 0.54rem !important;
+        letter-spacing: 0.05em !important;
+        padding: 4px 6px !important;
+      }
+      header.navbar.glass-nav nav.nav-links a,
+      header.navbar.glass-nav nav.nav-links a.storefront-link {
+        font-size: 0.56rem !important;
+        letter-spacing: 0.05em !important;
+        padding: 5px 8px !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -435,17 +600,17 @@
   <!-- NAVBAR -->
   <header class="navbar glass-nav">
     <div class="logo">
-      <a href="/index.html">Car<span>Tees</span></a> 
-      <span style="font-size: 0.55em; font-family: 'Syncopate', sans-serif; color: var(--accent); margin-left: 10px; border: 1px solid var(--accent); padding: 2px 6px; border-radius: 4px;">Paddock Admin</span>
+      <a href="/index.html">Car<span>Tees</span></a>
+      <span class="admin-badge">Paddock Admin</span>
     </div>
-    
+
     <nav class="nav-links">
-      <a href="/index.html">View Storefront</a>
+      <a href="/index.html" class="storefront-link">View Storefront</a>
     </nav>
 
     <div class="icons">
-      <button id="themeToggle" style="background: none; border: none; font-size: 20px; cursor: pointer; margin-right: 15px; color: var(--text-main); transition: 0.3s;">🌗</button>
-      <a href="/profile.html" class="user-icon" style="text-decoration:none; font-size: 22px; color: var(--text-main);">👤</a>
+      <button id="themeToggle" aria-label="Toggle color theme">🌗</button>
+      <a href="/profile.html" class="user-icon" aria-label="Account profile">👤</a>
     </div>
   </header>
 
