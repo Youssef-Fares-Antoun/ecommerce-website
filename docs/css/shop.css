@@ -16,19 +16,28 @@
 
 .hero.shop-hero {
   min-height: 280px;
-  padding: 56px clamp(18px, 4vw, 48px) 48px;
-  background-position: center;
+  padding: 56px clamp(18px, 4vw, 48px) 52px;
+  background-color: var(--bg-deep);
+  background-position: center center;
   background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: scroll;
+  background-clip: padding-box;
   display: flex;
   align-items: flex-end;
   justify-content: flex-start;
   text-align: left;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: none;
+  overflow: hidden;
+  isolation: isolate;
 }
 
 .hero.shop-hero::after {
-  background: linear-gradient(90deg, rgba(10, 10, 12, 0.90) 0%, rgba(10, 10, 12, 0.62) 60%, rgba(10, 10, 12, 0.35) 100%),
-              linear-gradient(180deg, rgba(10, 10, 12, 0.3) 0%, var(--bg-deep) 100%);
+  inset: -2px;
+  background:
+    linear-gradient(180deg, rgba(10, 10, 12, 0.32) 0%, rgba(10, 10, 12, 0.72) 72%, var(--bg-deep) 96%, var(--bg-deep) 100%),
+    linear-gradient(90deg, rgba(10, 10, 12, 0.90) 0%, rgba(10, 10, 12, 0.62) 60%, rgba(10, 10, 12, 0.35) 100%);
+  pointer-events: none;
 }
 
 .hero.shop-hero .hero-text {

@@ -25,9 +25,12 @@ body {
 
 .hero {
   position: relative;
+  background-color: var(--bg-deep);
   background-position: center center;
   background-size: cover;
   background-repeat: no-repeat;
+  background-attachment: scroll;
+  background-clip: padding-box;
   min-height: 92vh;
   padding: calc(var(--nav-height) + 48px) clamp(18px, 4vw, 48px) 96px;
   display: flex;
@@ -35,18 +38,20 @@ body {
   align-items: flex-start;
   justify-content: flex-end;
   text-align: left;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: none;
   overflow: hidden;
+  isolation: isolate;
 }
 
 .hero::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: -2px;
   background:
-    linear-gradient(90deg, rgba(10, 10, 12, 0.88) 0%, rgba(10, 10, 12, 0.56) 52%, rgba(10, 10, 12, 0.25) 100%),
-    linear-gradient(180deg, rgba(10, 10, 12, 0.45) 0%, rgba(10, 10, 12, 0.25) 45%, var(--bg-deep) 100%);
+    linear-gradient(180deg, rgba(10, 10, 12, 0.42) 0%, rgba(10, 10, 12, 0.22) 48%, rgba(10, 10, 12, 0.88) 88%, var(--bg-deep) 97%, var(--bg-deep) 100%),
+    linear-gradient(90deg, rgba(10, 10, 12, 0.88) 0%, rgba(10, 10, 12, 0.56) 52%, rgba(10, 10, 12, 0.25) 100%);
   z-index: 1;
+  pointer-events: none;
 }
 
 /* Override generic centered hero::after on homepage */

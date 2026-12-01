@@ -593,7 +593,13 @@ a.user-icon:hover {
    ========================================================================== */
 
 .hero {
-  background: url('../images/GT3%20TRACK%20SHOP.jpg') center/cover no-repeat;
+  background-color: var(--bg-deep);
+  background-image: url('../images/GT3%20TRACK%20SHOP.jpg');
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: scroll;
+  background-clip: padding-box;
   min-height: 360px;
   display: flex;
   align-items: center;
@@ -601,14 +607,18 @@ a.user-icon:hover {
   text-align: center;
   color: var(--text-main);
   position: relative;
-  border-bottom: 1px solid var(--border-subtle);
+  overflow: hidden;
+  border-bottom: none;
+  isolation: isolate;
 }
 
 .hero::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(10, 10, 12, 0.45) 0%, rgba(10, 10, 12, 0.78) 68%, var(--bg-deep) 100%);
+  inset: -2px;
+  z-index: 0;
+  background: linear-gradient(180deg, rgba(10, 10, 12, 0.45) 0%, rgba(10, 10, 12, 0.78) 68%, var(--bg-deep) 96%, var(--bg-deep) 100%);
+  pointer-events: none;
 }
 
 .hero-text {
