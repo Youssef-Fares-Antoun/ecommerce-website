@@ -3,73 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Shop premium car-inspired t-shirts from Porsche, Ferrari, McLaren, and Lamborghini. Free shipping on all orders at CarTees." />
-  <meta name="keywords" content="Car Tees, Porsche shirt, Ferrari shirt, McLaren shirt, Lamborghini shirt, motorsport clothing, racing tees" />
+  <meta name="description" content="Shop heavyweight automotive streetwear from Porsche, Ferrari, McLaren, and BMW at CarTees." />
+  <meta name="keywords" content="Car Tees, Porsche shirt, Ferrari shirt, McLaren shirt, motorsport clothing, racing tees" />
   <meta name="author" content="CarTees" />
-  <title>Shop | CarTees</title>
+  <title>Showroom | CarTees</title>
 
-  <!-- Telemetry Fonts: Syncopate (Headers) & Rajdhani (Body) -->
+  <!-- Editorial & Technical Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/style.css?v=6" />
-  <link rel="stylesheet" href="css/shop.css?v=4" />
+  <link rel="stylesheet" href="css/style.css?v=7" />
+  <link rel="stylesheet" href="css/shop.css?v=7" />
 
   <script src="js/script.js?v=6" defer></script>
   <script src="js/shop.js?v=6" defer></script>
   <script src="js/cart.js" defer></script>
-
-  <style>
-    /* Sale badge */
-    .badge {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      background: var(--text-main);
-      color: var(--bg-deep);
-      font-size: 0.8em;
-      font-family: 'Syncopate', sans-serif;
-      font-weight: 700;
-      text-transform: uppercase;
-      padding: 6px 10px;
-      border-radius: 4px;
-    }
-
-    /* Price styles */
-    .price {
-      margin-top: 8px;
-      font-size: 1.05em;
-      font-family: 'Syncopate', sans-serif;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 6px 10px;
-    }
-    .price .old-price {
-      text-decoration: line-through;
-      color: var(--text-muted);
-      font-size: 0.85em;
-    }
-    .price .new-price {
-      color: var(--accent);
-      font-weight: bold;
-    }
-    .price .save-price {
-      color: #e74c3c;
-      font-size: 0.8em;
-      font-family: 'Rajdhani', sans-serif;
-      font-weight: 700;
-      text-transform: uppercase;
-      flex-basis: 100%;
-    }
-
-    /* Ensure card is positioned relative for badge */
-    .card {
-      position: relative;
-    }
-  </style>
 </head>
 <body>
 
@@ -87,110 +36,147 @@
 
     <div class="icons">
       <!-- THEME TOGGLE BUTTON -->
-      <button id="themeToggle" style="background: none; border: none; font-size: 20px; cursor: pointer; margin-right: 15px; color: var(--text-main); transition: 0.3s;">🌗</button>
+      <button id="themeToggle" type="button" aria-label="Toggle Light/Dark Mode">🌗</button>
 
       <div class="search-wrapper">
         <div class="search-bar" id="searchBar">
-          <input 
-            type="text" 
-            id="searchInput" 
-            class="search-input" 
-            placeholder="Search the showroom..." 
-            oninput=" searchProducts()"
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search the showroom..."
+            oninput="searchProducts()"
           />
         </div>
-          
-        <a href="javascript:void(0)" id="searchToggle" class="search-icon" aria-label="Toggle Search" style="color: var(--text-main);">🔍</a>
+
+        <a href="javascript:void(0)" id="searchToggle" class="search-icon" aria-label="Toggle Search">🔍</a>
       </div>
-      
-      <a href="javascript:void(0)" class="user-icon" id="userIcon" style="text-decoration:none; font-size: 22px; color: var(--text-main);">👤</a>
-      
-      <div class="cart-icon" onclick="window.location.href='cart.html'" style="color: var(--text-main);">
+
+      <a href="javascript:void(0)" class="user-icon" id="userIcon">👤</a>
+
+      <div class="cart-icon" onclick="window.location.href='cart.html'" role="button" aria-label="View Shopping Cart">
         🛒
         <span id="cart-indicator"></span>
       </div>
-      
-      <div class="hamburger">
+
+      <div class="hamburger" aria-label="Toggle Navigation Menu">
         <span></span>
         <span></span>
         <span></span>
       </div>
     </div>
   </header>
-  
-  <section class="hero">
+
+  <!-- COMPACT EDITORIAL SHOWROOM BANNER -->
+  <section class="hero shop-hero">
     <div class="hero-text">
-      <h1>Discover Our Exclusive Collection</h1>
-      <p>Premium car-inspired tees designed for enthusiasts who live and breathe speed.</p>
-      <a href="#productGrid" class="btn-primary">Shop Now</a>
+      <span class="shop-eyebrow">SHOWROOM // SEASON 26</span>
+      <h1>Exclusive Collection</h1>
+      <p>Heavyweight car-inspired tees designed for enthusiasts who live and breathe motorsport engineering.</p>
+      <a href="#productGrid" class="btn-primary">Browse Fleet</a>
     </div>
   </section>
 
-  <main>
-    <aside>
-      <h3>Filter by Brand</h3>
-      <ul id="brandFilter">
-  <li data-brand="all" class="active">All</li>
-  </ul>
+  <main class="shop-layout">
+    <aside class="shop-sidebar">
+      <div class="sidebar-filter-card">
+        <h3>Filter by Brand</h3>
+        <ul id="brandFilter">
+          <li data-brand="all" class="active">All</li>
+        </ul>
+      </div>
 
-  <div class="featured" style="display: none;">
-    <!-- Populated dynamically by shop.js -->
-  </div>
+      <div class="featured" style="display: none;">
+        <!-- Populated dynamically by shop.js -->
+      </div>
     </aside>
 
     <section class="products">
       <div class="sortbar">
-        <!-- Search bar integrated here -->
         <p><strong>Showing All Products</strong></p>
-        <select id="sortSelect" aria-label="Sort Products" onchange="sortProducts()" style="background: var(--bg-hover); color: var(--text-main); border: 1px solid var(--border-subtle); padding: 10px; border-radius: 4px; font-family: 'Rajdhani', sans-serif;">
-          <option value="default">Sort by</option>
-          <option value="low-high">Price: Low to High</option>
-          <option value="high-low">Price: High to Low</option>
-          <option value="a-z">Name: A - Z</option>
-          <option value="z-a">Name: Z - A</option>
-        </select>
+        <div class="sort-controls">
+          <label for="sortSelect" class="sort-label">Sort</label>
+          <select id="sortSelect" aria-label="Sort Products" onchange="sortProducts()">
+            <option value="default">Default Order</option>
+            <option value="low-high">Price: Low to High</option>
+            <option value="high-low">Price: High to Low</option>
+            <option value="a-z">Name: A - Z</option>
+            <option value="z-a">Name: Z - A</option>
+          </select>
+        </div>
       </div>
 
       <div class="grid" id="productGrid">
-        <!-- JavaScript will inject cards here from the database -->
-        <p style="color: var(--text-muted);">Loading the elite fleet...</p> 
+        <!-- JavaScript injects cards here from the database -->
+        <p style="color: var(--text-muted); font-family: var(--font-mono); font-size: 13px;">Loading the elite fleet...</p>
       </div>
     </section>
   </main>
 
   <section class="newsletter">
-    <h3>Join the CarTees Club</h3>
-    <p style="color: var(--text-muted);">Get exclusive offers, discounts, and early access to new drops.</p>
-    <form id="newsletterForm" onsubmit="event.preventDefault(); alert('✅ You’re subscribed!');">
-      <input type="email" placeholder="Enter your email" required />
-      <button type="submit" class="btn-primary">Subscribe</button>
-    </form>
+    <div class="newsletter-inner">
+      <span class="shop-eyebrow">PADDOCK ACCESS // DISPATCH</span>
+      <h3>Join the CarTees Club</h3>
+      <p>Get exclusive offers, seasonal drop alerts, and early vault access.</p>
+      <form id="newsletterForm" onsubmit="event.preventDefault(); alert('✅ You’re subscribed!');">
+        <input type="email" placeholder="Enter your email address" required />
+        <button type="submit" class="btn-primary">Subscribe</button>
+      </form>
+    </div>
   </section>
 
   <!-- SUCCESS MODAL: Shows when an item is added -->
-<div id="cartModal" class="cart-modal">
-  <div class="cart-modal-content">
-    <p id="cartModalMessage" style="color: var(--text-main); font-family: 'Syncopate', sans-serif; text-transform: uppercase; margin-bottom: 20px; font-weight: 700;"></p>
-    <div class="cart-modal-buttons">
-      <button id="viewCartBtn" onclick="window.location.href='cart.html'">View Cart</button>
-      <button id="continueShoppingBtn" onclick="closeModal()">Continue Shopping</button>
+  <div id="cartModal" class="cart-modal">
+    <div class="cart-modal-content">
+      <p id="cartModalMessage" style="color: var(--text-main); font-family: var(--font-brand); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 20px; font-weight: 700;"></p>
+      <div class="cart-modal-buttons">
+        <button id="viewCartBtn" onclick="window.location.href='cart.html'">View Cart</button>
+        <button id="continueShoppingBtn" onclick="closeModal()">Continue Shopping</button>
+      </div>
     </div>
   </div>
-</div>
 
-  <footer>
-    <div class="footer-links">
-      <a href="about.html">About Us</a>
-      <a href="contact.html">Contact</a>
-      <a href="faq.html">FAQ</a>
-      <a href="shop.html">Shop</a>
-      <a href="terms.html">Terms & Conditions</a>
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-brand-col">
+        <div class="logo"><a href="index.html">Car<span>Tees</span></a></div>
+        <p class="footer-brand-desc">Automotive streetwear crafted in heavyweight fabrics for drivers, collectors, and motorsport purists.</p>
+      </div>
+
+      <div>
+        <h4 class="footer-col-title">Showroom</h4>
+        <ul class="footer-col-links">
+          <li><a href="shop.html">All Apparel</a></li>
+          <li><a href="shop.html?brand=porsche">Porsche Collection</a></li>
+          <li><a href="shop.html?brand=ferrari">Ferrari Collection</a></li>
+          <li><a href="shop.html?brand=mclaren">McLaren Collection</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="footer-col-title">Paddock</h4>
+        <ul class="footer-col-links">
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="faq.html">FAQ &amp; Sizing</a></li>
+          <li><a href="contact.html">Contact Support</a></li>
+          <li><a href="terms.html">Terms &amp; Conditions</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="footer-col-title">Connect</h4>
+        <div class="footer-social-pills">
+          <a href="https://www.instagram.com/revvocartshirts/" target="_blank" rel="noopener">Instagram</a>
+          <a href="https://www.facebook.com/p/RevvoCartshirts-61579528091663/" target="_blank" rel="noopener">Facebook</a>
+        </div>
+        <p class="footer-meta-note">Cairo Studio // Sat–Thu 09:00–18:00<br>Free Delivery Across Cairo</p>
+      </div>
     </div>
-    <div class="socials">
-      <a href="https://www.instagram.com/revvocartshirts/" target="_blank">Instagram</a> |
-      <a href="https://www.facebook.com/p/RevvoCartshirts-61579528091663/" target="_blank">Facebook</a>
+
+    <div class="footer-bottom">
+      <span>&copy; 2026 CarTees. All rights reserved.</span>
+      <span class="footer-spec">ENGINEERED IN CAIRO // 280 GSM SPEC</span>
     </div>
-    <p>&copy; 2026 CarTees. All rights reserved.</p>
   </footer>
 </body>
 </html>

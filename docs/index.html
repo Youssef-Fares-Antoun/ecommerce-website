@@ -2,54 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>CarTees | Home</title>
+  <title>CarTees | Luxury Motorsport Streetwear</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  
-  <!-- Telemetry Fonts: Syncopate (Headers) & Rajdhani (Body) -->
+
+  <!-- Editorial & Technical Fonts: Barlow Condensed, Inter, JetBrains Mono & Syncopate -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
-  
-  <link rel="stylesheet" href="css/style.css?v=6"> 
-  <link rel="stylesheet" href="css/home.css?v=5"> 
-  
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css?v=7">
+  <link rel="stylesheet" href="css/home.css?v=7">
+
   <script src="js/script.js?v=6" defer></script>
   <script src="js/cart.js" defer></script>
-
-  <style>
-    /* Dynamic Theme Pricing Styles */
-    .price {
-      margin-top: 10px;
-      font-size: 1.1em;
-      font-family: 'Syncopate', sans-serif;
-      letter-spacing: 0.5px;
-    }
-    .price .old-price {
-      text-decoration: line-through;
-      color: var(--text-muted);
-      margin-right: 8px;
-      font-size: 0.8em;
-    }
-    .price .new-price {
-      color: var(--accent); 
-      font-weight: 700;
-      margin-right: 8px;
-    }
-    .price .save-price {
-      color: #fff;
-      font-family: 'Rajdhani', sans-serif;
-      background: #e74c3c;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 0.8em;
-      font-weight: bold;
-    }
-    .product-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-  </style>
 </head>
 <body>
 
@@ -62,92 +27,187 @@
       <a href="about.html">About</a>
       <a href="contact.html">Contact</a>
       <a href="faq.html">FAQ</a>
-      <!-- 🚀 NEW: Hidden Admin Garage Link -->
+      <!-- Hidden Admin Garage Link -->
       <a href="/admin" id="adminNavBtn" style="display: none; color: var(--accent); font-weight: 800;">Admin Garage</a>
     </nav>
 
     <div class="icons">
       <!-- THEME TOGGLE BUTTON -->
-      <button id="themeToggle" style="background: none; border: none; font-size: 20px; cursor: pointer; margin-right: 15px; color: var(--text-main); transition: 0.3s;">🌗</button>
+      <button id="themeToggle" type="button" aria-label="Toggle Light/Dark Mode">🌗</button>
 
-      <a href="javascript:void(0)" class="user-icon" id="userIcon" style="text-decoration:none; font-size: 22px; color: var(--text-main);">👤</a>
-      
-      <div class="cart-icon" onclick="window.location.href='cart.html'" style="color: var(--text-main);">
+      <a href="javascript:void(0)" class="user-icon" id="userIcon">👤</a>
+
+      <div class="cart-icon" onclick="window.location.href='cart.html'" role="button" aria-label="View Shopping Cart">
         🛒
         <span id="cart-indicator"></span>
       </div>
-      
-      <div class="hamburger">
+
+      <div class="hamburger" aria-label="Toggle Navigation Menu">
         <span></span><span></span><span></span>
       </div>
     </div>
   </header>
 
+  <!-- FULL-BLEED AUTOMOTIVE SHOWCASE HERO -->
   <section class="hero" style="background-image: url('images/GT3 TRACK HOMEPAGE.png');">
     <div class="hero-content">
+      <span class="hero-eyebrow">SEASON 26 // PADDOCK ARCHIVE</span>
       <h1>Wear Your <span class="neon-text">Passion</span></h1>
-      <p>Premium car-inspired tees engineered for true automotive enthusiasts.</p>
-      <button onclick="window.location.href='shop.html'" class="btn-neon">Enter Showroom</button>
+      <p>Heavyweight automotive streetwear engineered with track-grade precision for true motorsport enthusiasts.</p>
+      <div class="hero-actions">
+        <button onclick="window.location.href='shop.html'" class="btn-neon">Enter Showroom</button>
+        <a href="#brands-section" class="btn-ghost">Explore Marques</a>
+      </div>
+    </div>
+
+    <div class="hero-telemetry-bar">
+      <span class="telemetry-spec"><strong>01 /</strong> 280 GSM Heavyweight Cotton</span>
+      <span class="telemetry-spec"><strong>02 /</strong> Precision Screen Prints</span>
+      <span class="telemetry-spec"><strong>03 /</strong> Free Cairo Delivery</span>
     </div>
   </section>
 
-  <section class="brands">
-    <h2>Shop by Brand</h2>
+  <!-- MARQUE ARCHIVE / SHOP BY BRAND -->
+  <section class="brands" id="brands-section">
+    <div class="section-header-split">
+      <div>
+        <span class="section-eyebrow">01 // MARQUE ARCHIVE</span>
+        <h2>Shop by Brand</h2>
+      </div>
+      <span class="section-tagline">Select a manufacturer to enter collection</span>
+    </div>
     <div class="brand-grid" id="dynamic-brands">
       <!-- Injected by JS -->
     </div>
   </section>
 
+  <!-- FEATURED GARAGE / BEST SELLERS -->
   <section class="featured">
-    <h2>Best Sellers</h2>
+    <div class="section-header-split">
+      <div>
+        <span class="section-eyebrow">02 // FEATURED GARAGE</span>
+        <h2>Best Sellers</h2>
+      </div>
+      <a href="shop.html" class="section-link">View Full Showroom &rarr;</a>
+    </div>
     <div class="product-grid" id="dynamic-showroom">
       <!-- Injected by JS -->
     </div>
   </section>
 
-  <section class="reviews">
-    <h2>Feedback & Reviews</h2>
-    <div class="review-grid" id="dynamic-reviews">
-      <p style="color: var(--text-muted); font-family: 'Syncopate', sans-serif;">Loading reviews...</p>
+  <!-- CRAFTSMANSHIP & GARMENT ENGINEERING HIGHLIGHTS -->
+  <section class="craftsmanship-section">
+    <div class="section-header">
+      <div>
+        <span class="section-eyebrow">03 // CHASSIS &amp; FABRICATION</span>
+        <h2>Built Like a Track Car</h2>
+      </div>
     </div>
+    <div class="craftsmanship-grid">
+      <article class="craft-card">
+        <span class="craft-index">SPEC 01</span>
+        <h3>280 GSM Combed Cotton</h3>
+        <p>Dense heavyweight jersey engineered to hold a structured streetwear drape without losing breathability on warm track days.</p>
+      </article>
+      <article class="craft-card">
+        <span class="craft-index">SPEC 02</span>
+        <h3>High-Density Graphic Print</h3>
+        <p>Multi-layer screen printing calibrated for razor-sharp GT telemetry details and enduring ink vibrancy wash after wash.</p>
+      </article>
+      <article class="craft-card">
+        <span class="craft-index">SPEC 03</span>
+        <h3>Tailored Boxy Silhouette</h3>
+        <p>Dropped shoulders, thick ribbed crew collar, and balanced torso length cut for clean layering or standalone paddock wear.</p>
+      </article>
+    </div>
+  </section>
 
-    <div class="leave-review-section">
-      <h3>Leave a Review</h3>
-      <form id="siteReviewForm">
-        <input type="text" id="reviewerName" placeholder="Driver Name" required>
-        <div class="star-rating-picker" data-target="reviewRating" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 15px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 2px;">
-          <span style="font-family: 'Syncopate', sans-serif; font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Your Rating</span>
-          <div class="star-buttons" id="stars-for-reviewRating" style="display: flex; gap: 6px; align-items: center;"></div>
+  <!-- DRIVER TELEMETRY REVIEWS -->
+  <section class="reviews">
+    <div class="reviews-inner">
+      <div class="section-header-split">
+        <div>
+          <span class="section-eyebrow">04 // DRIVER TELEMETRY</span>
+          <h2>Feedback &amp; Reviews</h2>
         </div>
-        <input type="hidden" id="reviewRating" value="5">
-        <textarea id="reviewComment" placeholder="Tell us about the fit, feel, and performance..." required rows="3"></textarea>
-        <button type="submit" class="btn-neon">Submit Feedback</button>
+        <span class="section-tagline">Verified owner &amp; enthusiast impressions</span>
+      </div>
+
+      <div class="review-grid" id="dynamic-reviews">
+        <p style="color: var(--text-muted); font-family: var(--font-mono); font-size: 13px;">Loading reviews...</p>
+      </div>
+
+      <div class="leave-review-section">
+        <h3>Leave a Review</h3>
+        <form id="siteReviewForm">
+          <input type="text" id="reviewerName" placeholder="Driver Name" required>
+          <div class="star-rating-picker" data-target="reviewRating" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 15px;">
+            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; letter-spacing: 0.12em;">Your Rating</span>
+            <div class="star-buttons" id="stars-for-reviewRating" style="display: flex; gap: 6px; align-items: center;"></div>
+          </div>
+          <input type="hidden" id="reviewRating" value="5">
+          <textarea id="reviewComment" placeholder="Tell us about the fit, feel, and performance..." required rows="3"></textarea>
+          <button type="submit" class="btn-neon">Submit Feedback</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER / PADDOCK ACCESS -->
+  <section class="newsletter">
+    <div class="newsletter-inner">
+      <span class="section-eyebrow">PADDOCK ACCESS // DISPATCH</span>
+      <h2>Join the Paddock</h2>
+      <p>Subscribe for limited-run automotive drops, restock telemetry, and early vault access.</p>
+      <form onsubmit="event.preventDefault(); alert('✅ Welcome to the crew!');">
+        <input type="email" placeholder="Enter your email address" required>
+        <button type="submit" class="btn-solid">Subscribe</button>
       </form>
     </div>
   </section>
 
-  <section class="newsletter">
-    <h2>Join the Paddock</h2>
-    <p style="color: var(--text-muted);">Subscribe for exclusive drops, track days, and vault access.</p>
-    <form onsubmit="event.preventDefault(); alert('✅ Welcome to the crew!');">
-      <input type="email" placeholder="Enter your email" required>
-      <button type="submit" class="btn-solid">Subscribe</button>
-    </form>
-  </section>
+  <!-- MULTI-COLUMN MOTORSPORT FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-brand-col">
+        <div class="logo"><a href="index.html">Car<span>Tees</span></a></div>
+        <p class="footer-brand-desc">Automotive streetwear crafted in heavyweight fabrics for drivers, collectors, and motorsport purists.</p>
+      </div>
 
-  <footer>
-    <div class="footer-links">
-      <a href="about.html">About Us</a>
-      <a href="contact.html">Contact</a>
-      <a href="faq.html">FAQ</a>
-      <a href="shop.html">Shop</a>
-      <a href="terms.html">Terms</a>
+      <div>
+        <h4 class="footer-col-title">Showroom</h4>
+        <ul class="footer-col-links">
+          <li><a href="shop.html">All Apparel</a></li>
+          <li><a href="shop.html?brand=porsche">Porsche Collection</a></li>
+          <li><a href="shop.html?brand=ferrari">Ferrari Collection</a></li>
+          <li><a href="shop.html?brand=mclaren">McLaren Collection</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="footer-col-title">Paddock</h4>
+        <ul class="footer-col-links">
+          <li><a href="about.html">About Us</a></li>
+          <li><a href="faq.html">FAQ &amp; Sizing</a></li>
+          <li><a href="contact.html">Contact Support</a></li>
+          <li><a href="terms.html">Terms &amp; Conditions</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="footer-col-title">Connect</h4>
+        <div class="footer-social-pills">
+          <a href="https://www.instagram.com/revvocartshirts/" target="_blank" rel="noopener">Instagram</a>
+          <a href="https://www.facebook.com/p/RevvoCartshirts-61579528091663/" target="_blank" rel="noopener">Facebook</a>
+        </div>
+        <p class="footer-meta-note">Cairo Studio // Sat–Thu 09:00–18:00<br>Free Delivery Across Cairo</p>
+      </div>
     </div>
-    <div class="socials">
-      <a href="https://www.instagram.com/revvocartshirts/" target="_blank">Instagram</a> |
-      <a href="https://www.facebook.com/p/RevvoCartshirts-61579528091663/" target="_blank">Facebook</a>
+
+    <div class="footer-bottom">
+      <span>&copy; 2026 CarTees. All rights reserved.</span>
+      <span class="footer-spec">ENGINEERED IN CAIRO // 280 GSM SPEC</span>
     </div>
-    <p>&copy; 2026 CarTees. Engineered in Cairo.</p>
   </footer>
 </body>
 </html>

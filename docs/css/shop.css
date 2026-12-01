@@ -1,145 +1,496 @@
-/* --- Search + Icons Layout --- */
-/* Note: Most icon styles are in style.css */
+/* ==========================================================================
+   REVVO / CARTEES — SHOWROOM / SHOP PAGE STYLESHEET
+   Heavyweight Streetwear Product Grid + Architectural Sidebar
+   ========================================================================== */
+
+/* --- Search Wrapper & Popover --- */
 .search-wrapper {
   position: relative;
   display: flex;
   align-items: center;
 }
 
-.search-input {
-  width: 0;
-  opacity: 0;
-  pointer-events: none;
-  transition: width .25s ease, opacity .2s ease;
-  padding: 8px 10px;
-  border-radius: 4px;
+/* ==========================================================================
+   1. COMPACT EDITORIAL SHOP HERO
+   ========================================================================== */
+
+.hero.shop-hero {
+  min-height: 280px;
+  padding: 56px clamp(18px, 4vw, 48px) 48px;
+  background-position: center;
+  background-size: cover;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.hero.shop-hero::after {
+  background: linear-gradient(90deg, rgba(10, 10, 12, 0.90) 0%, rgba(10, 10, 12, 0.62) 60%, rgba(10, 10, 12, 0.35) 100%),
+              linear-gradient(180deg, rgba(10, 10, 12, 0.3) 0%, var(--bg-deep) 100%);
+}
+
+.hero.shop-hero .hero-text {
+  max-width: var(--container-max);
+  width: 100%;
+  margin: 0 auto;
+  padding: 0;
+  text-align: left;
+}
+
+.shop-eyebrow {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+
+body.light-mode .hero.shop-hero .shop-eyebrow,
+body.light-theme .hero.shop-hero .shop-eyebrow {
+  color: #E5C158;
+}
+
+.hero.shop-hero .hero-text h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 4.8vw, 4rem);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  margin-bottom: 10px;
+  color: #F5F5F7;
+}
+
+.hero.shop-hero .hero-text p {
+  font-size: 1rem;
+  margin: 0 0 22px 0;
+  max-width: 520px;
+  color: rgba(245, 245, 247, 0.8);
+}
+
+/* ==========================================================================
+   2. SHOWROOM MAIN LAYOUT & STICKY SIDEBAR
+   ========================================================================== */
+
+main.shop-layout {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 40px clamp(18px, 4vw, 48px) 84px;
+  display: flex;
+  gap: 36px;
+  align-items: flex-start;
+}
+
+aside.shop-sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  position: sticky;
+  top: calc(var(--nav-height) + 24px);
+}
+
+.sidebar-filter-card {
+  background: var(--bg-card);
   border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 18px;
+}
+
+aside.shop-sidebar h3 {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+}
+
+#brandFilter {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#brandFilter li {
+  cursor: pointer;
+  padding: 10px 12px;
+  border-radius: var(--radius-xs);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+  border-left: 2px solid transparent;
+  margin-bottom: 0;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+#brandFilter li:hover {
   background: var(--bg-hover);
   color: var(--text-main);
-  font-family: 'Rajdhani', sans-serif;
 }
 
-.search-input.active {
-  width: 100%; /* fills the dropdown search bar (see style.css) */
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.search-icon {
-  text-decoration: none;
-  font-size: 1.2rem;
-  cursor: pointer;
-  color: var(--text-main);
-  transition: color 0.2s;
-}
-
-.search-icon:hover {
-  color: var(--accent);
-}
-
-/* Active brand filter highlight */
 #brandFilter li.active {
   font-weight: 700;
   color: var(--bg-deep);
   background: var(--accent);
-  padding: 4px 8px;
-  border-radius: 4px;
+  border-left-color: var(--accent);
+  padding: 10px 12px;
+  border-radius: var(--radius-xs);
 }
 
-/* === Product Grid Layout === */
+/* Sidebar Featured Spotlight Card */
+aside.shop-sidebar .featured {
+  margin-top: 20px;
+  padding: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  text-align: left;
+}
+
+aside.shop-sidebar .featured h4 {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  color: var(--accent);
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+
+aside.shop-sidebar .featured > a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 5;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  padding: 14px;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+
+aside.shop-sidebar .featured img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  margin-bottom: 0;
+  transition: transform 0.5s var(--ease-out);
+}
+
+aside.shop-sidebar .featured:hover img {
+  transform: scale(1.06);
+}
+
+aside.shop-sidebar .featured p strong {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  letter-spacing: 0.04em;
+  color: var(--text-main);
+  text-transform: uppercase;
+}
+
+aside.shop-sidebar .featured .price {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: baseline;
+  font-size: 0.9rem;
+}
+
+aside.shop-sidebar .featured .old-price {
+  text-decoration: line-through;
+  color: var(--text-dim);
+  font-size: 0.85em;
+}
+
+aside.shop-sidebar .featured .new-price {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+aside.shop-sidebar .featured .btn-add {
+  width: 100%;
+  margin-top: 12px;
+}
+
+/* ==========================================================================
+   3. SORT BAR & PRODUCT GRID (REPRESENT STREETWEAR CARDS)
+   ========================================================================== */
+
+.sortbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 14px;
+  background: var(--bg-card);
+  padding: 14px 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+}
+
+.sortbar p {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.sortbar p strong {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.sort-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sort-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+#sortSelect {
+  background: var(--bg-elevated);
+  color: var(--text-main);
+  border: 1px solid var(--border-subtle);
+  padding: 9px 14px;
+  border-radius: var(--radius-xs);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .products .grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr); /* 3 per row */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
 }
 
-/* === Product Card Styling === */
+@media (min-width: 1380px) {
+  .products .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Product Card Styling */
 .products .card {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
-  border-radius: 6px;
-  padding: 18px;
-  text-align: center;
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  text-align: left;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   height: 100%;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: none;
+  position: relative;
+  overflow: hidden;
+  transition: border-color var(--transition-fast), transform 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
 }
 
 .products .card:hover {
-  transform: translateY(-6px);
-  border-color: var(--accent);
-  box-shadow: 0 12px 30px var(--accent-glow);
+  transform: translateY(-5px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-hover);
+}
+
+/* Subtle Spec Badge */
+.products .card .badge {
+  position: absolute;
+  top: 22px;
+  left: 22px;
+  z-index: 2;
+  background: var(--bg-deep);
+  color: var(--accent);
+  border: 1px solid var(--border-strong);
+  font-size: 10px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  border-radius: var(--radius-xs);
+}
+
+/* Garment Image Stage */
+.products .card > a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 5;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  padding: 18px;
+  margin-bottom: 14px;
+  overflow: hidden;
 }
 
 .products .card img {
   width: 100%;
-  height: 250px;
-  object-fit: contain; 
-  border-radius: 4px;
-  margin-bottom: 10px;
-  background: var(--bg-hover);
-  transition: transform 0.5s ease;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 0;
+  margin-bottom: 0;
+  background: transparent;
+  filter: drop-shadow(0 16px 18px rgba(0, 0, 0, 0.45));
+  transition: transform 0.55s var(--ease-out);
 }
 
 .products .card:hover img {
-  transform: scale(1.05);
+  transform: scale(1.07);
 }
 
 .products .card h4 {
-  margin: 10px 0 5px;
-  font-size: 14px;
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   color: var(--text-main);
-  font-family: 'Syncopate', sans-serif;
+  font-family: var(--font-display);
   text-transform: uppercase;
 }
 
 .products .card .price {
   font-weight: 700;
-  margin-bottom: 10px;
+  margin-bottom: 14px;
   color: var(--accent);
-  font-family: 'Syncopate', sans-serif;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.95rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 4px 10px;
 }
 
-/* ==================================
-// ✅ NEW: SHOP PAGE RESPONSIVE
-// ================================== */
+.products .card .price .old-price {
+  text-decoration: line-through;
+  color: var(--text-dim);
+  font-size: 0.82em;
+  font-weight: 500;
+}
 
-@media (max-width: 900px) {
-  /* main is set to display:flex in style.css */
-  main {
-    flex-direction: column; /* Stack sidebar and products */
-    padding: 20px;
-    gap: 20px;
+.products .card .price .new-price {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.products .card .price .save-price {
+  color: var(--danger);
+  font-size: 0.76em;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  text-transform: uppercase;
+  flex-basis: 100%;
+  letter-spacing: 0.05em;
+}
+
+.products .card .btn-add {
+  margin-top: auto;
+  border: 1px solid var(--border-strong);
+  color: var(--text-main);
+  background: transparent;
+}
+
+.products .card .btn-add:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg-deep);
+}
+
+/* ==========================================================================
+   4. RESPONSIVE SHOP BREAKPOINTS
+   ========================================================================== */
+
+@media (max-width: 960px) {
+  main.shop-layout {
+    flex-direction: column;
+    padding: 28px 18px 64px;
+    gap: 24px;
   }
-  aside {
-    width: 100%; /* Make sidebar full width */
-    border-bottom: 1px solid var(--border-subtle);
-    padding-bottom: 20px;
+
+  aside.shop-sidebar {
+    position: static;
+    width: 100%;
   }
-  aside .featured {
-    display: none; /* Hide featured item in sidebar on mobile */
+
+  #brandFilter {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 8px;
+    padding-bottom: 6px;
+    scrollbar-width: none;
   }
+
+  #brandFilter::-webkit-scrollbar {
+    display: none;
+  }
+
+  #brandFilter li {
+    white-space: nowrap;
+    flex-shrink: 0;
+    border-left: none;
+    border: 1px solid var(--border-subtle);
+    padding: 8px 14px;
+  }
+
+  #brandFilter li.active {
+    border-color: var(--accent);
+    padding: 8px 14px;
+  }
+
+  aside.shop-sidebar .featured {
+    display: none !important;
+  }
+
   .products .grid {
-    grid-template-columns: 1fr 1fr; /* 2 columns on tablet */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 600px) {
-  .hero-text h1 {
-    font-size: 28px;
+@media (max-width: 560px) {
+  .hero.shop-hero {
+    min-height: 230px;
+    padding: 36px 18px 32px;
   }
-  .hero-text p {
-    font-size: 16px;
-  }
+
   .products .grid {
-    grid-template-columns: 1fr; /* 1 column on mobile */
+    grid-template-columns: 1fr;
   }
+
   .sortbar {
     flex-direction: column;
-    gap: 15px;
     align-items: flex-start;
+  }
+
+  .sort-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  #sortSelect {
+    flex: 1;
   }
 }

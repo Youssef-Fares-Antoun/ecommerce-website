@@ -3,5 +3,6 @@
         "**/target/**": true
     },
     "livePreview.defaultPreviewPath": "/docs/home.html",
-    "liveServer.settings.port": 5501
+    "liveServer.settings.port": 5501,
+    "postman.settings.dotenv-detection-notification-visibility": false
 }

@@ -1,91 +1,97 @@
-/* ===== CUSTOM PERFORMANCE VARIABLES ===== */
-:root {
-  /* Dark Mode: Porsche Weissach Satin Champagne Gold & Matte Carbon */
-  --bg-deep: #0B0C0E;                        /* Deep Matte Carbon */
-  --bg-card: #121418;                        /* Alcantara Charcoal */
-  --bg-hover: #1A1D23;                       /* Brushed Gunmetal */
-  --accent: #E5C158;                         /* Satin Weissach Champagne Gold */
-  --accent-glow: rgba(229, 193, 88, 0.24);   /* Satin Gold Glow */
-  --text-main: #F4F4F6;                      /* Chalk White */
-  --text-muted: #9296A0;                     /* Titanium Silver */
-  --border-subtle: #242730;                  /* Machined Carbon Edge */
-  --nav-bg: rgba(11, 12, 14, 0.84);          /* Carbon Glass */
-  --footer-bg: #070809;                      /* Deep Carbon Footer */
-}
-
-/* ===== GENERAL RESET ===== */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+/* ==========================================================================
+   REVVO / CARTEES — HOMEPAGE STYLESHEET
+   Uses global design tokens from style.css (Dark & Light modes synced)
+   ========================================================================== */
 
 body {
-  background-color: var(--bg-deep);
-  color: var(--text-main);
-  line-height: 1.6;
-  font-family: 'Rajdhani', sans-serif; /* Technical Body Font */
-  font-size: 18px;
+  font-size: 16px;
 }
 
-h1, h2, h3, h4, .logo {
-  font-family: 'Syncopate', sans-serif; /* Aggressive Header Font */
-  text-transform: uppercase;
-}
-
-/* ===== GLASSMORPHISM NAVBAR ===== */
+/* Homepage Navbar overlays full-bleed hero cleanly */
 .navbar.glass-nav {
   background: var(--nav-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
   border-bottom: 1px solid var(--border-subtle);
   position: fixed;
   top: 0;
   width: 100%;
   z-index: 1000;
-  transition: all 0.3s ease;
 }
 
-/* Navbar link fonts/sizes come from style.css so Home matches every other page.
-   (A blanket `.navbar a` rule here used to shrink the logo to 12px and restyle the login link.) */
-.logo span { color: var(--accent); }
-.hamburger span { background-color: var(--text-main); }
+/* ==========================================================================
+   1. EDITORIAL FULL-BLEED AUTOMOTIVE HERO
+   ========================================================================== */
 
-/* ===== CINEMATIC HERO SECTION ===== */
 .hero {
-  position: relative; 
-  background-position: center;
+  position: relative;
+  background-position: center center;
   background-size: cover;
-  background-attachment: fixed; /* Parallax effect */
-  height: 100vh; /* Full screen */
+  background-repeat: no-repeat;
+  min-height: 92vh;
+  padding: calc(var(--nav-height) + 48px) clamp(18px, 4vw, 48px) 96px;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+  overflow: hidden;
 }
 
 .hero::before {
   content: '';
   position: absolute;
-  top: 0; left: 0; width: 100%; height: 100%;
-  /* Dark fade from top to bottom */
-  background: linear-gradient(to bottom, rgba(11, 12, 14, 0.35) 0%, rgba(11, 12, 14, 0.82) 80%, var(--bg-deep) 100%);
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(10, 10, 12, 0.88) 0%, rgba(10, 10, 12, 0.56) 52%, rgba(10, 10, 12, 0.25) 100%),
+    linear-gradient(180deg, rgba(10, 10, 12, 0.45) 0%, rgba(10, 10, 12, 0.25) 45%, var(--bg-deep) 100%);
   z-index: 1;
 }
 
+/* Override generic centered hero::after on homepage */
+.hero::after {
+  display: none;
+}
+
 .hero-content {
-  position: relative; 
+  position: relative;
   z-index: 2;
-  text-align: center;
-  padding: 0 20px;
-  transform: translateY(-50px);
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  text-align: left;
+  padding: 0;
+  transform: none;
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: rgba(10, 10, 12, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 6px 12px;
+  border-radius: var(--radius-xs);
+  margin-bottom: 20px;
 }
 
 .hero h1 {
-  font-size: 5vw;
-  font-weight: 700;
-  letter-spacing: 2px;
-  margin-bottom: 20px;
-  text-shadow: 0 10px 30px rgba(0,0,0,0.9);
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 7.2vw, 6.2rem);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 0.96;
+  margin-bottom: 18px;
+  max-width: 780px;
+  color: #F5F5F7;
+  text-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
 }
 
 .neon-text {
@@ -93,35 +99,47 @@ h1, h2, h3, h4, .logo {
 }
 
 .hero p {
-  font-size: 22px;
-  font-weight: 500;
-  color: #ccc;
-  max-width: 700px;
-  margin: 0 auto 40px auto;
-  text-shadow: 0 5px 15px rgba(0,0,0,0.8);
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 1.35vw, 1.2rem);
+  font-weight: 400;
+  color: rgba(245, 245, 247, 0.82);
+  max-width: 520px;
+  margin: 0 0 32px 0;
+  line-height: 1.55;
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
 }
 
-/* ===== BUTTONS ===== */
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+/* Primary High-Contrast Hero CTA */
 .btn-neon {
-  padding: 16px 40px;
-  font-size: 14px;
-  font-family: 'Syncopate', sans-serif;
+  width: auto;
+  margin-top: 0;
+  padding: 15px 34px;
+  font-size: 11.5px;
+  font-family: var(--font-brand);
   font-weight: 700;
-  color: var(--accent);
-  background: transparent;
-  border: 2px solid var(--accent);
-  border-radius: 4px;
+  color: var(--bg-deep);
+  background: var(--accent);
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius-xs);
   cursor: pointer;
-  letter-spacing: 2px;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 0 15px var(--accent-glow);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+  box-shadow: 0 8px 26px var(--accent-glow);
 }
 
 .btn-neon:hover {
-  background: var(--accent);
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
   color: var(--bg-deep);
-  box-shadow: 0 4px 25px var(--accent-glow);
+  box-shadow: 0 12px 32px var(--accent-glow);
   transform: translateY(-2px);
 }
 
@@ -129,261 +147,626 @@ h1, h2, h3, h4, .logo {
   transform: translateY(0);
 }
 
-.btn-solid {
-  background: var(--text-main);
-  color: var(--bg-deep);
-  font-family: 'Syncopate', sans-serif;
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px 28px;
+  font-size: 11.5px;
+  font-family: var(--font-brand);
   font-weight: 700;
-  border: none;
-  border-radius: 4px;
-  padding: 15px 30px;
-  cursor: pointer;
-  letter-spacing: 1px;
-  transition: all 0.3s ease;
+  color: #F5F5F7;
+  background: rgba(18, 18, 22, 0.55);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: var(--radius-xs);
+  text-decoration: none;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
 }
-.btn-solid:hover {
+
+.btn-ghost:hover {
+  border-color: #F5F5F7;
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px);
+}
+
+.btn-solid {
   background: var(--accent);
   color: var(--bg-deep);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 18px var(--accent-glow);
+  font-family: var(--font-brand);
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-xs);
+  padding: 14px 28px;
+  cursor: pointer;
+  letter-spacing: 0.14em;
+  transition: background-color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
 }
+
+.btn-solid:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--bg-deep);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px var(--accent-glow);
+}
+
 .btn-solid:active {
   transform: translateY(0);
 }
 
-/* ===== SECTION HEADERS ===== */
-h2 {
-  font-size: 28px;
-  letter-spacing: 2px;
-  margin-bottom: 40px;
-  color: var(--text-main);
-}
-h2::after {
-  content: '';
-  display: block;
-  width: 60px;
-  height: 4px;
-  background: var(--accent);
-  margin: 15px auto 0;
+/* Bottom Hero Telemetry Strip */
+.hero-telemetry-bar {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 48px auto 0;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px 32px;
 }
 
-/* ===== BENTO BOX BRANDS GRID ===== */
+.telemetry-spec {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(245, 245, 247, 0.72);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.telemetry-spec strong {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Keep light text & gold contrast high over the dark track hero photo even in Light Mode */
+body.light-mode .hero .hero-eyebrow,
+body.light-theme .hero .hero-eyebrow,
+body.light-mode .hero .neon-text,
+body.light-theme .hero .neon-text,
+body.light-mode .hero .telemetry-spec strong,
+body.light-theme .hero .telemetry-spec strong {
+  color: #E5C158;
+}
+
+/* ==========================================================================
+   2. EDITORIAL SECTION HEADERS
+   ========================================================================== */
+
+.section-header,
+.section-header-split {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 18px;
+  margin-bottom: 34px;
+  text-align: left;
+}
+
+.section-eyebrow {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+.section-header h2,
+.section-header-split h2,
+section h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3.2vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  margin-bottom: 0;
+  color: var(--text-main);
+  line-height: 1.04;
+}
+
+.section-tagline {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.section-link {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-main);
+  text-decoration: none;
+  padding: 10px 18px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  transition: border-color var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.section-link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--bg-card);
+}
+
+/* ==========================================================================
+   3. BENTO MARQUE ARCHIVE (SHOP BY BRAND)
+   ========================================================================== */
+
 .brands {
-  max-width: 1200px;
-  margin: 0 auto 100px;
-  padding: 0 20px;
-  text-align: center;
+  max-width: var(--container-max);
+  margin: 88px auto 96px;
+  padding: 0 clamp(18px, 4vw, 48px);
+  text-align: left;
 }
 
 .brand-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  grid-auto-rows: 180px;
-  gap: 15px;
+  grid-auto-rows: 185px;
+  gap: 16px;
 }
 
 .brand-card {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  padding: 20px;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), transform 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
   cursor: pointer;
   position: relative;
   overflow: hidden;
 }
 
-/* Bento Box Sizing (First item large, rest adapt) */
+.brand-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease-out);
+}
+
+/* Bento Asymmetric Sizing */
 .brand-card:nth-child(1) { grid-column: span 2; grid-row: span 2; }
 .brand-card:nth-child(2) { grid-column: span 2; }
 
 .brand-card:hover {
-  border-color: var(--accent);
-  transform: translateY(-5px);
-  box-shadow: 0 10px 30px var(--accent-glow);
+  border-color: var(--border-strong);
+  background: var(--bg-hover);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-hover);
+}
+
+.brand-card:hover::before {
+  transform: scaleX(1);
 }
 
 .brand-card img {
-  max-width: 130px;
-  max-height: 90px;
+  max-width: 120px;
+  max-height: 82px;
   width: auto;
   height: auto;
   object-fit: contain;
-  filter: grayscale(100%) brightness(200%); /* Make logos white */
-  transition: filter 0.3s, transform 0.3s ease;
+  filter: grayscale(100%) brightness(200%);
+  transition: filter 0.35s var(--ease-out), transform 0.4s var(--ease-out);
 }
 
-/* Scale up the logo inside the larger Porsche Bento box */
 .brand-card:nth-child(1) img {
-  max-width: 220px;
-  max-height: 150px;
+  max-width: 200px;
+  max-height: 135px;
 }
 
-.brand-card:hover img { 
+.brand-card:hover img {
   filter: grayscale(0%) brightness(100%);
-  transform: scale(1.05);
+  transform: scale(1.06);
 }
 
 .brand-card h3 {
-  font-size: 14px;
-  margin-top: 15px;
-  letter-spacing: 1px;
+  font-family: var(--font-brand);
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 16px;
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+  transition: color var(--transition-fast);
 }
 
-/* ===== FEATURED PRODUCTS ===== */
+.brand-card:hover h3 {
+  color: var(--text-main);
+}
+
+/* ==========================================================================
+   4. FEATURED PRODUCTS / BEST SELLERS GRID
+   ========================================================================== */
+
 .featured {
-  max-width: 1200px;
-  margin: 0 auto 100px;
-  padding: 0 20px;
-  text-align: center;
+  max-width: var(--container-max);
+  margin: 0 auto 96px;
+  padding: 0 clamp(18px, 4vw, 48px);
+  text-align: left;
 }
 
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 30px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
 }
 
 .product-card {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
-  padding: 25px;
-  transition: all 0.3s ease;
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   text-align: left;
+  transition: border-color var(--transition-fast), transform 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
 }
 
 .product-card:hover {
-  border-color: var(--accent);
-  transform: translateY(-8px);
+  border-color: var(--border-strong);
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-hover);
+}
+
+/* Clipped Garment Studio Image Stage */
+.product-card > a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 5;
+  background: var(--bg-elevated);
+  border-radius: var(--radius-xs);
+  padding: 18px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
 }
 
 .product-card img {
   width: 100%;
-  height: 250px;
+  height: 100%;
   object-fit: contain;
-  margin-bottom: 20px;
-  filter: drop-shadow(0 15px 15px rgba(0,0,0,0.5));
-  transition: transform 0.5s ease;
+  margin-bottom: 0;
+  filter: drop-shadow(0 16px 18px rgba(0, 0, 0, 0.45));
+  transition: transform 0.55s var(--ease-out);
 }
-.product-card:hover img { transform: scale(1.05); }
 
-.product-card h3 { font-size: 16px; margin-bottom: 5px; color: var(--text-main); }
+.product-card:hover img {
+  transform: scale(1.07);
+}
+
+.product-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+  color: var(--text-main);
+}
+
+.product-card .price {
+  margin-top: 2px;
+  margin-bottom: 14px;
+  font-size: 0.95rem;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.product-card .price .old-price {
+  text-decoration: line-through;
+  color: var(--text-dim);
+  font-size: 0.82em;
+}
+
+.product-card .price .new-price {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.product-card .price .save-price {
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  background: var(--danger);
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  font-size: 0.72em;
+  font-weight: 700;
+}
+
 .product-card button {
   width: 100%;
   background: transparent;
   color: var(--text-main);
-  border: 1px solid var(--text-muted);
+  border: 1px solid var(--border-strong);
   padding: 12px;
-  margin-top: 15px;
-  font-family: 'Syncopate', sans-serif;
-  font-size: 12px;
+  margin-top: auto;
+  font-family: var(--font-brand);
+  font-size: 10.5px;
   font-weight: 700;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
+  border-radius: var(--radius-xs);
   cursor: pointer;
-  transition: all 0.3s ease;
-}
-.product-card button:hover {
-  background: var(--text-main);
-  color: var(--bg-deep);
-  border-color: var(--text-main);
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
 }
 
-/* ===== REVIEWS ===== */
+.product-card button:hover {
+  background: var(--accent);
+  color: var(--bg-deep);
+  border-color: var(--accent);
+  box-shadow: 0 6px 20px var(--accent-glow);
+}
+
+/* ==========================================================================
+   5. BRAND CRAFTSMANSHIP & ENGINEERING HIGHLIGHTS
+   ========================================================================== */
+
+.craftsmanship-section {
+  max-width: var(--container-max);
+  margin: 0 auto 96px;
+  padding: 0 clamp(18px, 4vw, 48px);
+}
+
+.craftsmanship-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.craft-card {
+  background: var(--bg-card);
+  padding: clamp(24px, 3vw, 36px);
+  text-align: left;
+  transition: background-color var(--transition-fast);
+}
+
+.craft-card:hover {
+  background: var(--bg-elevated);
+}
+
+.craft-index {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+  margin-bottom: 14px;
+}
+
+.craft-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin-bottom: 10px;
+  color: var(--text-main);
+}
+
+.craft-card p {
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   6. DRIVER TELEMETRY REVIEWS
+   ========================================================================== */
+
 .reviews {
-  background: var(--bg-deep); /* 🚀 Fixed dynamic variable */
-  color: var(--text-main); /* 🚀 Ensure text color updates */
+  background: var(--bg-deep);
+  color: var(--text-main);
   border-top: 1px solid var(--border-subtle);
-  padding: 80px 20px;
-  text-align: center;
+  padding: 88px clamp(18px, 4vw, 48px);
+}
+
+.reviews-inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
 }
 
 .review-grid {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
   gap: 20px;
-  justify-content: center;
-  flex-wrap: wrap;
-  margin-bottom: 60px;
+  margin-bottom: 56px;
 }
 
 .review-card {
   background: var(--bg-card);
-  padding: 30px;
-  width: 320px;
+  padding: 28px;
+  width: 100%;
   text-align: left;
-  border-left: 3px solid var(--accent);
-}
-
-.review-card h4 { color: var(--accent); font-size: 14px; margin-bottom: 15px; }
-.review-card .review-comment { font-size: 16px; color: var(--text-muted); margin-bottom: 15px; }
-.review-card strong { color: var(--text-main); font-family: 'Syncopate', sans-serif; font-size: 12px; }
-
-/* --- Review Form --- */
-.leave-review-section {
-  max-width: 500px;
-  margin: 0 auto;
-  background: var(--bg-deep);
-  padding: 40px;
   border: 1px solid var(--border-subtle);
+  border-top: 2px solid var(--accent);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color var(--transition-fast), transform var(--transition-fast);
 }
-.leave-review-section h3 { font-size: 18px; margin-bottom: 25px; }
-#siteReviewForm { display: flex; flex-direction: column; gap: 20px; }
-#siteReviewForm input, #siteReviewForm select, #siteReviewForm textarea {
-  padding: 15px;
-  background: var(--bg-hover);
+
+.review-card:hover {
+  border-color: var(--border-strong);
+  border-top-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.review-card h4 {
+  color: var(--accent);
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.review-card .review-comment {
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.review-card strong {
+  color: var(--text-main);
+  font-family: var(--font-brand);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+/* Review Form Box */
+.leave-review-section {
+  max-width: 560px;
+  margin: 0 auto;
+  background: var(--bg-card);
+  padding: clamp(26px, 4vw, 40px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  text-align: left;
+}
+
+.leave-review-section h3 {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  margin-bottom: 20px;
+  letter-spacing: 0.05em;
+}
+
+#siteReviewForm {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+#siteReviewForm input,
+#siteReviewForm select,
+#siteReviewForm textarea {
+  padding: 13px 15px;
+  background: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
   color: var(--text-main);
-  font-family: 'Rajdhani', sans-serif;
-  font-size: 16px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  border-radius: var(--radius-xs);
 }
-#siteReviewForm input:focus, #siteReviewForm textarea:focus {
+
+#siteReviewForm input:focus,
+#siteReviewForm textarea:focus {
   outline: none;
   border-color: var(--accent);
 }
 
-/* ===== NEWSLETTER & FOOTER ===== */
-.newsletter {
-  padding: 80px 20px;
-  text-align: center;
-  background: var(--bg-deep);
-}
-.newsletter input {
-  padding: 15px;
-  width: 300px;
-  background: transparent;
-  border: 1px solid var(--border-subtle);
-  color: var(--text-main); /* 🚀 Fixed input text color */
-  margin-right: 10px;
+#siteReviewForm .star-rating-picker {
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: var(--radius-xs) !important;
 }
 
-footer { 
-  background: var(--bg-deep); /* 🚀 Fixed footer background */
-  border-top: 1px solid var(--border-subtle); /* 🚀 Fixed footer border */
+#siteReviewForm .btn-neon {
+  width: 100%;
+  margin-top: 6px;
 }
-footer a { color: var(--text-muted); }
-footer a:hover { color: var(--accent); }
 
-/* ===== RESPONSIVE ===== */ 
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS
+   ========================================================================== */
+
+@media (max-width: 1180px) {
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 900px) {
-  .hero h1 { font-size: 40px; }
-  .brand-grid { grid-template-columns: repeat(2, 1fr); }
+  .hero {
+    min-height: 84vh;
+    padding-bottom: 64px;
+  }
+
+  .brand-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: 165px;
+  }
+
   .brand-card:nth-child(1) { grid-column: span 2; grid-row: span 1; }
   .brand-card:nth-child(2) { grid-column: span 2; }
+
+  /* Deactivate hover states and keep brand logos lit in full color on mobile/tablet */
   .brand-card,
   .brand-card:hover {
     transform: none !important;
     box-shadow: none !important;
     border-color: var(--border-subtle) !important;
+    background: var(--bg-card) !important;
   }
+
+  .brand-card::before,
+  .brand-card:hover::before {
+    transform: scaleX(0) !important;
+  }
+
   .brand-card img,
   .brand-card:hover img {
     filter: grayscale(0%) brightness(100%) !important;
     transform: none !important;
   }
+
+  .craftsmanship-grid {
+    grid-template-columns: 1fr;
+  }
 }
+
 @media (max-width: 600px) {
-  .hero h1 { font-size: 32px; }
-  .product-grid { grid-template-columns: 1fr; }
+  .hero h1 {
+    font-size: 2.75rem;
+  }
+
+  .hero-actions {
+    width: 100%;
+  }
+
+  .btn-neon,
+  .btn-ghost {
+    width: 100%;
+    text-align: center;
+  }
+
+  .product-grid {
+    grid-template-columns: 1fr;
+  }
 }
