@@ -94,10 +94,18 @@ main.shop-layout {
 }
 
 aside.shop-sidebar {
-  width: 240px;
+  width: 264px;
   flex-shrink: 0;
   position: sticky;
   top: calc(var(--nav-height) + 24px);
+}
+
+.mobile-drawer-header,
+.mobile-drawer-footer,
+.drawer-sort-section,
+.mobile-filter-trigger,
+.filter-drawer-backdrop {
+  display: none;
 }
 
 .sidebar-filter-card {
@@ -107,6 +115,16 @@ aside.shop-sidebar {
   padding: 18px;
 }
 
+.filter-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+
 aside.shop-sidebar h3 {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -114,43 +132,279 @@ aside.shop-sidebar h3 {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--text-dim);
-  border-bottom: 1px solid var(--border-subtle);
-  padding-bottom: 12px;
-  margin-bottom: 12px;
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: 0;
 }
 
-#brandFilter {
+.filter-reset-link {
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  color: var(--accent) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: none !important;
+}
+
+.filter-reset-link:hover {
+  text-decoration: underline;
+  transform: none !important;
+}
+
+/* Multi-Select Brand Checkbox List */
+#brandFilter,
+#brandFilter.brand-checkbox-list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
 }
 
-#brandFilter li {
-  cursor: pointer;
-  padding: 10px 12px;
+#brandFilter.brand-checkbox-list.is-expanded {
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+}
+
+#brandFilter li,
+#brandFilter li:hover,
+#brandFilter li.active {
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-left: none;
   border-radius: var(--radius-xs);
+  background: transparent;
+  color: inherit;
+  font-weight: inherit;
+}
+
+#brandFilter li.brand-hidden {
+  display: none;
+}
+
+.brand-checkbox-label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  min-height: 38px;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--transition-fast), opacity var(--transition-fast);
+}
+
+.brand-checkbox-label:hover {
+  background: var(--bg-hover);
+}
+
+.brand-checkbox-label input.brand-checkbox {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  margin: 0;
+  pointer-events: none;
+}
+
+.custom-check {
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-xs);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-elevated);
+  flex-shrink: 0;
+  position: relative;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.brand-checkbox-label input.brand-checkbox:focus-visible + .custom-check {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.brand-checkbox-label input.brand-checkbox:checked + .custom-check {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.brand-checkbox-label input.brand-checkbox:checked + .custom-check::after {
+  content: '';
+  position: absolute;
+  left: 4.5px;
+  top: 1.5px;
+  width: 4.5px;
+  height: 8.5px;
+  border: solid var(--bg-deep);
+  border-width: 0 2px 2px 0;
+  transform: rotate(42deg);
+}
+
+.brand-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-family: var(--font-body);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-muted);
-  border-left: 2px solid transparent;
-  margin-bottom: 0;
-  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+  transition: color var(--transition-fast);
 }
 
-#brandFilter li:hover {
-  background: var(--bg-hover);
+.brand-checkbox-label:hover .brand-name,
+.brand-checkbox-label input.brand-checkbox:checked ~ .brand-name {
   color: var(--text-main);
+  font-weight: 600;
 }
 
-#brandFilter li.active {
-  font-weight: 700;
-  color: var(--bg-deep);
-  background: var(--accent);
-  border-left-color: var(--accent);
-  padding: 10px 12px;
+.brand-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.brand-checkbox-label input.brand-checkbox:checked ~ .brand-count {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Disabled (0) Product State */
+#brandFilter li.is-empty .brand-checkbox-label {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+#brandFilter li.is-empty:hover .brand-checkbox-label {
+  background: transparent;
+}
+
+#brandFilter li.is-empty .brand-checkbox-label:hover .brand-name {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* + Show all marques / - Show less Button */
+.show-more-brands-btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 9px 12px;
+  background: var(--bg-elevated);
+  color: var(--text-main);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast);
+  box-shadow: none;
+}
+
+.show-more-brands-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: none;
+  transform: none;
+}
+
+.filter-divider {
+  height: 1px;
+  background: var(--border-subtle);
+  margin: 18px 0 16px;
+}
+
+/* Featured Switch Row */
+.featured-filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 4px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.featured-filter-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.featured-filter-row .brand-name {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.toggle-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  left: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: transform var(--transition-fast), background-color var(--transition-fast);
+}
+
+.toggle-switch input:focus-visible + .toggle-slider {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.toggle-switch input:checked + .toggle-slider {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.toggle-switch input:checked + .toggle-slider::before {
+  transform: translate(18px, -50%);
+  background: var(--bg-deep);
 }
 
 /* Sidebar Featured Spotlight Card */
@@ -232,14 +486,14 @@ aside.shop-sidebar .featured .btn-add {
 }
 
 /* ==========================================================================
-   3. SORT BAR & PRODUCT GRID (REPRESENT STREETWEAR CARDS)
+   3. SORT BAR, ACTIVE FILTER CHIPS & PRODUCT GRID
    ========================================================================== */
 
 .sortbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 24px;
+  margin-bottom: 18px;
   flex-wrap: wrap;
   gap: 14px;
   background: var(--bg-card);
@@ -287,10 +541,107 @@ aside.shop-sidebar .featured .btn-add {
   cursor: pointer;
 }
 
+/* Active Filter Chips Bar */
+.active-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 20px;
+}
+
+.filter-chip {
+  width: auto !important;
+  margin-top: 0 !important;
+  padding: 6px 11px !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 7px;
+  background: var(--bg-card) !important;
+  border: 1px solid var(--accent) !important;
+  color: var(--text-main) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase;
+  border-radius: var(--radius-xs) !important;
+  cursor: pointer;
+  box-shadow: none !important;
+}
+
+.filter-chip span[aria-hidden="true"] {
+  color: var(--accent);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.filter-chip:hover {
+  background: var(--accent) !important;
+  color: var(--bg-deep) !important;
+  transform: none !important;
+}
+
+.filter-chip:hover span[aria-hidden="true"] {
+  color: var(--bg-deep);
+}
+
+.filter-chip-clear {
+  width: auto !important;
+  margin-top: 0 !important;
+  padding: 6px 11px !important;
+  border: 1px solid var(--border-strong) !important;
+  background: transparent !important;
+  color: var(--text-muted) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase;
+  border-radius: var(--radius-xs) !important;
+  cursor: pointer;
+  box-shadow: none !important;
+}
+
+.filter-chip-clear:hover {
+  border-color: var(--danger) !important;
+  color: var(--danger) !important;
+  background: transparent !important;
+  transform: none !important;
+}
+
 .products .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
+}
+
+.shop-empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 52px 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.shop-empty-state h3 {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  color: var(--text-main);
+  margin-bottom: 10px;
+}
+
+.shop-empty-state p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  max-width: 420px;
+  margin: 0 auto 22px;
+}
+
+.shop-empty-state .btn-primary {
+  width: auto;
+  margin-top: 0;
 }
 
 @media (min-width: 1380px) {
@@ -429,45 +780,224 @@ aside.shop-sidebar .featured .btn-add {
 }
 
 /* ==========================================================================
-   4. RESPONSIVE SHOP BREAKPOINTS
+   4. MOBILE SLIDE-OUT FILTER DRAWER & RESPONSIVE BREAKPOINTS
    ========================================================================== */
 
-@media (max-width: 960px) {
+@media (max-width: 992px) {
   main.shop-layout {
     flex-direction: column;
-    padding: 28px 18px 64px;
-    gap: 24px;
+    padding: 24px 18px 64px;
+    gap: 18px;
+  }
+
+  .mobile-filter-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: auto;
+    margin-top: 0;
+    min-height: 40px;
+    padding: 8px 14px;
+    background: var(--bg-elevated);
+    color: var(--text-main);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-xs);
+    font-family: var(--font-brand);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .mobile-filter-trigger:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--bg-hover);
+    box-shadow: none;
+    transform: none;
+  }
+
+  .mobile-filter-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--bg-deep);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .filter-drawer-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 1090;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s var(--ease-out);
+  }
+
+  .filter-drawer-backdrop.active {
+    opacity: 1;
+    pointer-events: auto;
   }
 
   aside.shop-sidebar {
-    position: static;
-    width: 100%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(350px, 88vw);
+    max-width: 100%;
+    background: var(--bg-deep);
+    border-right: 1px solid var(--border-strong);
+    z-index: 1100;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 0.32s var(--ease-out), visibility 0.32s;
+    box-shadow: 16px 0 48px rgba(0, 0, 0, 0.55);
   }
 
-  #brandFilter {
-    flex-direction: row;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    gap: 8px;
-    padding-bottom: 6px;
-    scrollbar-width: none;
+  aside.shop-sidebar.drawer-open {
+    transform: translateX(0);
+    visibility: visible;
   }
 
-  #brandFilter::-webkit-scrollbar {
-    display: none;
-  }
-
-  #brandFilter li {
-    white-space: nowrap;
+  .mobile-drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-card);
     flex-shrink: 0;
-    border-left: none;
-    border: 1px solid var(--border-subtle);
-    padding: 8px 14px;
   }
 
-  #brandFilter li.active {
-    border-color: var(--accent);
-    padding: 8px 14px;
+  .drawer-title {
+    font-family: var(--font-brand);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-main);
+  }
+
+  .drawer-close-btn {
+    width: 34px !important;
+    height: 34px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px !important;
+    line-height: 1 !important;
+    border: 1px solid var(--border-subtle) !important;
+    background: var(--bg-elevated) !important;
+    color: var(--text-main) !important;
+    box-shadow: none !important;
+  }
+
+  .drawer-close-btn:hover {
+    border-color: var(--accent) !important;
+    color: var(--accent) !important;
+    transform: none !important;
+  }
+
+  .sidebar-filter-card {
+    flex: 1;
+    overflow-y: auto;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    padding: 18px;
+  }
+
+  #brandFilter.brand-checkbox-list.is-expanded {
+    max-height: none;
+    overflow-y: visible;
+    padding-right: 0;
+  }
+
+  .drawer-sort-section {
+    display: block;
+  }
+
+  .drawer-sort-options {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .drawer-sort-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: var(--radius-xs);
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text-muted);
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+  }
+
+  .drawer-sort-option:hover {
+    background: var(--bg-hover);
+    color: var(--text-main);
+  }
+
+  .drawer-sort-option input[type="radio"] {
+    accent-color: var(--accent);
+    width: 16px;
+    height: 16px;
+    margin: 0;
+  }
+
+  .drawer-sort-option input[type="radio"]:checked + span {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .mobile-drawer-footer {
+    display: flex;
+    gap: 10px;
+    padding: 14px 18px;
+    border-top: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    flex-shrink: 0;
+  }
+
+  .drawer-reset-btn {
+    flex: 0.85;
+    margin-top: 0 !important;
+    min-height: 44px;
+    padding: 11px 12px !important;
+    background: transparent !important;
+    color: var(--text-main) !important;
+    border: 1px solid var(--border-strong) !important;
+  }
+
+  .drawer-apply-btn {
+    flex: 1.4;
+    margin-top: 0 !important;
+    min-height: 44px;
+    padding: 11px 14px !important;
+    background: var(--accent) !important;
+    color: var(--bg-deep) !important;
+    border: 1px solid var(--accent) !important;
   }
 
   aside.shop-sidebar .featured {
@@ -491,15 +1021,23 @@ aside.shop-sidebar .featured .btn-add {
 
   .sortbar {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
+    padding: 12px 14px;
+    gap: 10px;
   }
 
   .sort-controls {
     width: 100%;
     justify-content: space-between;
+    gap: 8px;
+  }
+
+  .sort-label {
+    display: none;
   }
 
   #sortSelect {
     flex: 1;
+    min-width: 0;
   }
 }

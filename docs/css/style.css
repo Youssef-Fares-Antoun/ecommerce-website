@@ -517,6 +517,10 @@ a.user-icon:hover {
   transform: translateY(-7px) rotate(-45deg);
 }
 
+body.filter-drawer-open {
+  overflow: hidden;
+}
+
 @media (max-width: 768px) {
   header.navbar,
   header {

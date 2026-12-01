@@ -14,10 +14,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="css/style.css?v=7" />
-  <link rel="stylesheet" href="css/shop.css?v=7" />
+  <link rel="stylesheet" href="css/shop.css?v=8" />
 
   <script src="js/script.js?v=6" defer></script>
-  <script src="js/shop.js?v=6" defer></script>
+  <script src="js/shop.js?v=7" defer></script>
   <script src="js/cart.js" defer></script>
 </head>
 <body>
@@ -77,13 +77,68 @@
     </div>
   </section>
 
+  <div id="filterDrawerBackdrop" class="filter-drawer-backdrop" aria-hidden="true"></div>
+
   <main class="shop-layout">
-    <aside class="shop-sidebar">
+    <aside class="shop-sidebar" id="shopSidebar" aria-label="Product Filters">
+      <div class="mobile-drawer-header">
+        <span class="drawer-title">Filter &amp; Sort</span>
+        <button type="button" id="closeFilterDrawerBtn" class="drawer-close-btn" aria-label="Close filters">&times;</button>
+      </div>
+
       <div class="sidebar-filter-card">
-        <h3>Filter by Brand</h3>
-        <ul id="brandFilter">
-          <li data-brand="all" class="active">All</li>
+        <div class="filter-section-head">
+          <h3>Filter by Brand</h3>
+          <button type="button" id="sidebarClearBrandsBtn" class="filter-reset-link" style="display: none;">Reset</button>
+        </div>
+
+        <ul id="brandFilter" class="brand-checkbox-list">
+          <li data-brand="all" class="brand-option-all active">
+            <label class="brand-checkbox-label">
+              <input type="checkbox" class="brand-checkbox" value="all" checked />
+              <span class="custom-check" aria-hidden="true"></span>
+              <span class="brand-name">All Marques</span>
+              <span class="brand-count" id="brandAllCount"></span>
+            </label>
+          </li>
         </ul>
+
+        <button type="button" id="toggleMoreBrandsBtn" class="show-more-brands-btn" style="display: none;" aria-expanded="false">+ Show all marques</button>
+
+        <div class="filter-divider"></div>
+
+        <div class="filter-section-head">
+          <h3>Highlights</h3>
+        </div>
+        <label class="featured-filter-row" for="featuredOnlyToggle">
+          <span class="featured-filter-label">
+            <span class="brand-name">Featured Only</span>
+            <span class="brand-count" id="featuredFilterCount"></span>
+          </span>
+          <span class="toggle-switch">
+            <input type="checkbox" id="featuredOnlyToggle" />
+            <span class="toggle-slider" aria-hidden="true"></span>
+          </span>
+        </label>
+
+        <div class="drawer-sort-section">
+          <div class="filter-divider"></div>
+          <div class="filter-section-head">
+            <h3>Sort By</h3>
+          </div>
+          <div class="drawer-sort-options" id="drawerSortOptions" role="radiogroup" aria-label="Sort products">
+            <label class="drawer-sort-option"><input type="radio" name="drawerSort" value="default" checked /><span>Default Order</span></label>
+            <label class="drawer-sort-option"><input type="radio" name="drawerSort" value="low-high" /><span>Price: Low to High</span></label>
+            <label class="drawer-sort-option"><input type="radio" name="drawerSort" value="high-low" /><span>Price: High to Low</span></label>
+            <label class="drawer-sort-option"><input type="radio" name="drawerSort" value="a-z" /><span>Name: A - Z</span></label>
+            <label class="drawer-sort-option"><input type="radio" name="drawerSort" value="z-a" /><span>Name: Z - A</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="mobile-drawer-footer">
+        <button type="button" id="drawerResetBtn" class="drawer-reset-btn">Reset</button>
+        <button type="button" id="drawerApplyBtn" class="drawer-apply-btn">Show 0 Tees</button>
       </div>
 
       <div class="featured" style="display: none;">
@@ -95,6 +150,10 @@
       <div class="sortbar">
         <p><strong>Showing All Products</strong></p>
         <div class="sort-controls">
+          <button type="button" id="mobileFilterTrigger" class="mobile-filter-trigger" aria-controls="shopSidebar" aria-expanded="false">
+            <span>Filter &amp; Sort</span>
+            <span id="mobileFilterBadge" class="mobile-filter-badge" style="display: none;">0</span>
+          </button>
           <label for="sortSelect" class="sort-label">Sort</label>
           <select id="sortSelect" aria-label="Sort Products" onchange="sortProducts()">
             <option value="default">Default Order</option>
@@ -105,6 +164,8 @@
           </select>
         </div>
       </div>
+
+      <div id="activeFilterChips" class="active-filter-chips" style="display: none;" aria-label="Active filters"></div>
 
       <div class="grid" id="productGrid">
         <!-- JavaScript injects cards here from the database -->
