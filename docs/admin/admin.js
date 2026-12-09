@@ -204,7 +204,9 @@ async function loadUsers() {
 
         users.forEach(user => {
             const date = new Date(user.createdAt).toLocaleDateString();
-            const isPrimaryOwner = Number(user.id) === 1 || String(user.email || '').trim().toLowerCase() === 'yousseffantounn@gmail.com';
+            const isPrimaryOwner = Boolean(user.isProtectedOwner) || Number(user.id) === 1;
+            const safeUserName = escapeAdminHtml(user.name);
+            const safeUserEmail = escapeAdminHtml(user.email);
             
             // Generate visual badges based on user role & status
             const statusBadge = user.isBanned 
@@ -215,7 +217,7 @@ async function loadUsers() {
                 ? `<span style="background: rgba(52, 152, 219, 0.15); color: #3498db; padding: 4px 10px; border-radius: 4px; font-size: 0.85em; font-weight: bold; border: 1px solid #3498db;">Admin</span>`
                 : `<span style="background: rgba(149, 165, 166, 0.15); color: #95a5a6; padding: 4px 10px; border-radius: 4px; font-size: 0.85em; font-weight: bold; border: 1px solid #95a5a6;">User</span>`;
 
-            // Only the primary owner account (#1 / yousseffantounn@gmail.com) is a Protected Account
+            // Only the primary owner account is a Protected Account
             let actionButtons = '';
             if (isPrimaryOwner) {
                 actionButtons = `<span style="color: var(--text-muted); font-style: italic;">Protected Account</span>`;
@@ -224,30 +226,35 @@ async function loadUsers() {
                 const adminBtnColor = user.isAdmin ? "#e67e22" : "#3498db";
                 const banBtnText = user.isBanned ? "Unban" : "Ban";
                 const banBtnColor = user.isBanned ? "#2ecc71" : "#e74c3c";
-                
-                // Escape names for inline onclick handlers to prevent breaks on names with quotes
-                const safeName = user.name.replace(/'/g, "\\'");
 
                 actionButtons = `
-                    <button onclick="toggleAdmin(${user.id}, '${safeName}', ${user.isAdmin})" style="background: rgba(52, 152, 219, 0.2); color: ${adminBtnColor}; border: 1px solid ${adminBtnColor}; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-right: 5px;">${adminBtnText}</button>
-                    <button onclick="toggleBan(${user.id}, '${safeName}', ${user.isBanned})" style="background: rgba(231, 76, 60, 0.2); color: ${banBtnColor}; border: 1px solid ${banBtnColor}; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-right: 5px;">${banBtnText}</button>
-                    <button onclick="deleteUser(${user.id}, '${safeName}')" style="background: rgba(231, 76, 60, 0.2); color: #e74c3c; border: 1px solid #e74c3c; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-weight: bold;">Delete</button>
+                    <button type="button" class="btn-toggle-admin" style="background: rgba(52, 152, 219, 0.2); color: ${adminBtnColor}; border: 1px solid ${adminBtnColor}; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-right: 5px;">${adminBtnText}</button>
+                    <button type="button" class="btn-toggle-ban" style="background: rgba(231, 76, 60, 0.2); color: ${banBtnColor}; border: 1px solid ${banBtnColor}; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-right: 5px;">${banBtnText}</button>
+                    <button type="button" class="btn-delete-user" style="background: rgba(231, 76, 60, 0.2); color: #e74c3c; border: 1px solid #e74c3c; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-weight: bold;">Delete</button>
                 `;
             }
 
             const ipTag = user.lastIp
-                ? `<div style="font-size: 0.78em; color: #7f8c8d; margin-top: 2px;">IP: ${user.lastIp}</div>`
+                ? `<div style="font-size: 0.78em; color: #7f8c8d; margin-top: 2px;">IP: ${escapeAdminHtml(user.lastIp)}</div>`
                 : `<div style="font-size: 0.78em; color: #7f8c8d; margin-top: 2px;">IP: Not recorded yet</div>`;
 
             const tr = document.createElement("tr");
             tr.innerHTML = `
-                <td data-label="ID" style="font-weight: bold; color: var(--text-main);">#${user.id}</td>
-                <td data-label="Name" style="font-weight: bold; color: var(--text-main);">${user.name}</td>
-                <td data-label="Email & IP" style="color: var(--text-muted);">${user.email}${ipTag}</td>
+                <td data-label="ID" style="font-weight: bold; color: var(--text-main);">#${Number(user.id)}</td>
+                <td data-label="Name" style="font-weight: bold; color: var(--text-main);">${safeUserName}</td>
+                <td data-label="Email & IP" style="color: var(--text-muted);">${safeUserEmail}${ipTag}</td>
                 <td data-label="Role & Status">${roleBadge} ${statusBadge}</td>
-                <td data-label="Joined Date">${date}</td>
+                <td data-label="Joined Date">${escapeAdminHtml(date)}</td>
                 <td data-label="Action" style="text-align: right; min-width: 250px;">${actionButtons}</td>
             `;
+            if (!isPrimaryOwner) {
+                const adminBtn = tr.querySelector('.btn-toggle-admin');
+                const banBtn = tr.querySelector('.btn-toggle-ban');
+                const delBtn = tr.querySelector('.btn-delete-user');
+                if (adminBtn) adminBtn.addEventListener('click', () => toggleAdmin(user.id, user.name, user.isAdmin));
+                if (banBtn) banBtn.addEventListener('click', () => toggleBan(user.id, user.name, user.isBanned));
+                if (delBtn) delBtn.addEventListener('click', () => deleteUser(user.id, user.name));
+            }
             tableBody.appendChild(tr);
         });
     } catch (err) {
@@ -330,15 +337,18 @@ async function loadPromoCodes() {
 
         promos.forEach(promo => {
             const date = new Date(promo.createdAt).toLocaleDateString();
+            const safeCode = escapeAdminHtml(promo.code);
             const tr = document.createElement("tr");
             tr.innerHTML = `
-                <td data-label="Code" style="font-weight: bold; color: var(--accent); font-family: 'Syncopate', sans-serif;">${promo.code}</td>
-                <td data-label="Discount (%)"><strong style="color: var(--text-main);">${promo.discountPercent}%</strong></td>
-                <td data-label="Created">${date}</td>
+                <td data-label="Code" style="font-weight: bold; color: var(--accent); font-family: 'Syncopate', sans-serif;">${safeCode}</td>
+                <td data-label="Discount (%)"><strong style="color: var(--text-main);">${Number(promo.discountPercent)}%</strong></td>
+                <td data-label="Created">${escapeAdminHtml(date)}</td>
                 <td data-label="Action" style="text-align: right;">
-                    <button onclick="deletePromoCode(${promo.id}, '${promo.code}')" style="background: rgba(231, 76, 60, 0.2); color: #e74c3c; border: 1px solid #e74c3c; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold;">Delete</button>
+                    <button type="button" class="btn-delete-promo" style="background: rgba(231, 76, 60, 0.2); color: #e74c3c; border: 1px solid #e74c3c; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold;">Delete</button>
                 </td>
             `;
+            const delPromoBtn = tr.querySelector('.btn-delete-promo');
+            if (delPromoBtn) delPromoBtn.addEventListener('click', () => deletePromoCode(promo.id, promo.code));
             tableBody.appendChild(tr);
         });
     } catch (err) {
@@ -413,7 +423,7 @@ async function loadAllOrders() {
             let itemsHtml = `<ul style="margin:0; padding-left: 15px; font-size: 0.9em;">`;
             if (order.OrderItems) {
                 order.OrderItems.forEach(item => {
-                    itemsHtml += `<li>${item.quantity}x ${item.name} (${item.size})</li>`;
+                    itemsHtml += `<li>${Number(item.quantity)}x ${escapeAdminHtml(item.name)} (${escapeAdminHtml(item.size)})</li>`;
                 });
             }
             itemsHtml += `</ul>`;
@@ -431,8 +441,8 @@ async function loadAllOrders() {
 
             const tr = document.createElement("tr");
             tr.innerHTML = `
-                <td data-label="Order #" style="font-weight: bold; color: var(--text-main);">#${order.id}</td>
-                <td data-label="Date" style="font-size: 0.9em;">${date}</td>
+                <td data-label="Order #" style="font-weight: bold; color: var(--text-main);">#${Number(order.id)}</td>
+                <td data-label="Date" style="font-size: 0.9em;">${escapeAdminHtml(date)}</td>
                 <td data-label="Customer" style="font-size: 0.9em;">
                     <div>
                         <strong style="color: var(--text-main);">${escapeAdminHtml(customerName)}</strong>${!order.User ? ' <span style="font-size:0.75em; color: var(--text-muted); border: 1px solid var(--border-subtle); padding: 1px 5px; border-radius: 3px;">Guest</span>' : ''}<br>
@@ -445,16 +455,16 @@ async function loadAllOrders() {
                 <td data-label="Total & Payment" style="font-size: 0.9em;">
                     <div>
                         <strong style="color: var(--text-main);">LE ${parseFloat(order.totalAmount).toFixed(2)}</strong><br>
-                        <span style="color: var(--text-muted); text-transform: uppercase;">${order.paymentMethod}</span>
+                        <span style="color: var(--text-muted); text-transform: uppercase;">${escapeAdminHtml(order.paymentMethod)}</span>
                     </div>
                 </td>
                 <td data-label="Status">
                     <span style="background: ${statusBg}; color: ${statusColor}; padding: 4px 10px; border-radius: 4px; font-size: 0.85em; font-weight: bold; border: 1px solid ${statusColor};">
-                        ${order.status}
+                        ${escapeAdminHtml(order.status)}
                     </span>
                 </td>
                 <td data-label="Action">
-                    <select onchange="updateOrderStatus(${order.id}, this.value)" style="padding: 6px; border-radius: 4px; background: var(--bg-hover); color: var(--text-main); border: 1px solid var(--border-subtle); font-family: 'Rajdhani', sans-serif;">
+                    <select class="order-status-select" style="padding: 6px; border-radius: 4px; background: var(--bg-hover); color: var(--text-main); border: 1px solid var(--border-subtle); font-family: 'Rajdhani', sans-serif;">
                         <option value="" disabled selected>Update...</option>
                         <option value="Processing">Processing</option>
                         <option value="Shipped">Shipped</option>
@@ -463,6 +473,8 @@ async function loadAllOrders() {
                     </select>
                 </td>
             `;
+            const statusSelect = tr.querySelector('.order-status-select');
+            if (statusSelect) statusSelect.addEventListener('change', (e) => updateOrderStatus(order.id, e.target.value));
             tableBody.appendChild(tr);
         });
 
@@ -536,22 +548,25 @@ async function loadInventory() {
             if (product.isBestSeller) badges += `<span style="background: rgba(230, 126, 34, 0.2); color: #eb984e; border: 1px solid #eb984e; padding: 2px 6px; border-radius: 4px; font-size: 0.75em; font-weight: bold;">Best Seller</span>`;
 
             const tr = document.createElement("tr");
-            const productString = JSON.stringify(product).replace(/"/g, '&quot;');
 
             tr.innerHTML = `
-                <td data-label="ID" style="font-weight: bold; color: var(--text-main);">#${product.id}</td>
+                <td data-label="ID" style="font-weight: bold; color: var(--text-main);">#${Number(product.id)}</td>
                 <td data-label="Image">
-                    <img src="${imgSrc}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border-subtle);">
+                    <img src="${escapeAdminHtml(imgSrc)}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border-subtle);">
                 </td>
-                <td data-label="Name" style="font-weight: bold; color: var(--text-main);">${product.name}</td>
+                <td data-label="Name" style="font-weight: bold; color: var(--text-main);">${escapeAdminHtml(product.name)}</td>
                 <td data-label="Price (LE)">LE ${parseFloat(product.price).toFixed(2)}</td>
-                <td data-label="Category" style="text-transform: capitalize;">${product.category || 'N/A'}</td>
+                <td data-label="Category" style="text-transform: capitalize;">${escapeAdminHtml(product.category || 'N/A')}</td>
                 <td data-label="Badges">${badges || '-'}</td>
                 <td data-label="Actions" style="text-align: right;">
-                    <button onclick="openProductModal(${productString})" style="background: rgba(241, 196, 15, 0.2); color: #f39c12; border: 1px solid #f39c12; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-right: 5px;">Edit</button>
-                    <button onclick="deleteProduct(${product.id})" style="background: rgba(231, 76, 60, 0.2); color: #e74c3c; border: 1px solid #e74c3c; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold;">Delete</button>
+                    <button type="button" class="btn-edit-product" style="background: rgba(241, 196, 15, 0.2); color: #f39c12; border: 1px solid #f39c12; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-right: 5px;">Edit</button>
+                    <button type="button" class="btn-delete-product" style="background: rgba(231, 76, 60, 0.2); color: #e74c3c; border: 1px solid #e74c3c; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold;">Delete</button>
                 </td>
             `;
+            const editProdBtn = tr.querySelector('.btn-edit-product');
+            const delProdBtn = tr.querySelector('.btn-delete-product');
+            if (editProdBtn) editProdBtn.addEventListener('click', () => openProductModal(product));
+            if (delProdBtn) delProdBtn.addEventListener('click', () => deleteProduct(product.id));
             tableBody.appendChild(tr);
         });
 

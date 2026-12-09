@@ -10,7 +10,7 @@ function saveCart(cart) {
   localStorage.setItem("cart", JSON.stringify(cart));
 }
 
-function addToCart(name, price, image, redirect = false) {
+function addToCart(name, price, image, redirect = false, productId = null) {
   let cart = getCart();
 
   const sizeInput = document.getElementById("size");
@@ -29,11 +29,13 @@ function addToCart(name, price, image, redirect = false) {
   let imagePath = mainImage ? mainImage.getAttribute("src") : image;
   imagePath = imagePath.replace(/^\//, "");
 
+  const numericId = Number(productId) || Number(new URLSearchParams(window.location.search).get('id')) || null;
   const existing = cart.find(item => item.name === name && item.size === size);
   if (existing) {
     existing.quantity += quantity;
+    if (numericId && !existing.id) existing.id = numericId;
   } else {
-    cart.push({ name, price, image: imagePath, size, quantity });
+    cart.push({ ...(numericId ? { id: numericId } : {}), name, price, image: imagePath, size, quantity });
   }
 
   saveCart(cart);
@@ -45,7 +47,7 @@ function addToCart(name, price, image, redirect = false) {
   return true;
 }
 
-function addToCartWithPopup(name, price, image) {
+function addToCartWithPopup(name, price, image, productId = null) {
   const sizeInput = document.getElementById("size");
   const size = sizeInput ? sizeInput.value.trim() : "";
   const errorMsg = document.getElementById("size-error");
@@ -55,7 +57,7 @@ function addToCartWithPopup(name, price, image) {
     return; 
   }
 
-  addToCart(name, price, image, false);
+  addToCart(name, price, image, false, productId);
 
   const quantityInput = document.getElementById("quantity");
   const quantity = quantityInput ? parseInt(quantityInput.value) || 1 : 1;
@@ -1393,22 +1395,16 @@ function isClaimedInBrowser(reviewId, type) {
 
 function isMyReview(review, type) {
   if (!review) return false;
+  if (window.currentUser && window.currentUser.isAdmin) {
+    return true;
+  }
   // 1. If the review is linked to a registered user account, ONLY that logged-in user owns it
   if (review.UserId) {
     return Boolean(window.currentUser && window.currentUser.id === review.UserId);
   }
-  // 2. For legacy/guest reviews without a UserId, check if created in this browser session
+  // 2. For guest reviews without a UserId, check if created in this browser session (server verifies via signed HttpOnly cookie)
   if (isClaimedInBrowser(review.id, type)) {
     return true;
-  }
-  // 3. Or if logged in and the legacy review name matches the logged-in user's name
-  if (window.currentUser && window.currentUser.name && review.reviewerName) {
-    const rName = review.reviewerName.trim().toLowerCase();
-    const uName = window.currentUser.name.trim().toLowerCase();
-    if (rName === uName) return true;
-    const rFirst = rName.split(/\s+/)[0];
-    const uFirst = uName.split(/\s+/)[0];
-    if (rFirst.length >= 3 && rFirst === uFirst) return true;
   }
   return false;
 }
@@ -1725,8 +1721,7 @@ window.saveSiteReviewEdit = async function(reviewId) {
       body: JSON.stringify({
         rating: newRating,
         comment: newComment,
-        reviewerName: newName,
-        claimedByBrowser: isClaimedInBrowser(reviewId, 'site')
+        reviewerName: newName
       })
     });
     const data = await res.json();
@@ -1769,8 +1764,7 @@ function initSiteReviewForm() {
           body: JSON.stringify({
             reviewerName: name,
             rating: parseInt(rating),
-            comment: comment,
-            claimedByBrowser: isClaimedInBrowser(editingSiteReviewId, 'site')
+            comment: comment
           })
         });
         const data = await res.json().catch(() => ({}));
@@ -2080,8 +2074,7 @@ window.saveProductReviewEdit = async function(reviewId, productId) {
       body: JSON.stringify({
         rating: newRating,
         comment: newComment,
-        reviewerName: newName,
-        claimedByBrowser: isClaimedInBrowser(reviewId, 'product')
+        reviewerName: newName
       })
     });
     const data = await res.json();
@@ -2124,8 +2117,7 @@ function initProductReviewForm(productId) {
           body: JSON.stringify({
             reviewerName: name,
             rating: parseInt(rating),
-            comment: comment,
-            claimedByBrowser: isClaimedInBrowser(editingProductReviewId, 'product')
+            comment: comment
           })
         });
         const data = await res.json().catch(() => ({}));

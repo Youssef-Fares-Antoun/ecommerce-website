@@ -89,7 +89,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         if (addToCartBtn) {
             addToCartBtn.onclick = () => {
-                addToCartWithPopup(product.name, product.price, product.image);
+                addToCartWithPopup(product.name, product.price, product.image, product.id);
             };
         }
 
@@ -97,7 +97,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             buyNowBtn.dataset.bound = "true";
             buyNowBtn.onclick = (e) => {
                 if (e) e.preventDefault();
-                const added = addToCart(product.name, product.price, product.image, false);
+                const added = addToCart(product.name, product.price, product.image, false, product.id);
                 if (added) {
                     window.location.href = 'checkout.html';
                 }
