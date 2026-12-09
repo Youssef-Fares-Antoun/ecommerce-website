@@ -128,10 +128,25 @@ const parsePositiveInt = (val) => {
   return Number.isSafeInteger(num) && num > 0 ? num : null;
 };
 
+const STRICT_EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/;
+
 const isValidEmail = (val) => {
   if (typeof val !== 'string') return false;
   const trimmed = val.trim();
-  return trimmed.length >= 3 && trimmed.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
+  if (trimmed.length < 5 || trimmed.length > 254) return false;
+  if (trimmed.includes('..')) return false;
+  return STRICT_EMAIL_REGEX.test(trimmed);
+};
+
+const validateAuthEmailFormat = (req, res, next) => {
+  const email = req.body ? req.body.email : undefined;
+  if (!isValidEmail(email)) {
+    return res.status(400).json({
+      message: 'Please enter a valid email address',
+      error: 'Please enter a valid email address'
+    });
+  }
+  return next();
 };
 
 const escapeHtml = (str) => {
@@ -733,7 +748,7 @@ const checkBanStatus = async ({ email, ipAddress }) => {
   return { banned: false, reason: null };
 };
 
-app.post('/api/register', authLimiter, async (req, res) => {
+app.post('/api/register', validateAuthEmailFormat, authLimiter, async (req, res) => {
   const { name, email, password } = req.body;
   try {
     const cleanName = typeof name === 'string' ? name.trim() : '';
@@ -785,10 +800,10 @@ app.post('/api/register', authLimiter, async (req, res) => {
   }
 });
 
-app.post('/api/login', authLimiter, async (req, res) => {
+app.post('/api/login', validateAuthEmailFormat, authLimiter, async (req, res) => {
   const { email, password } = req.body;
   try {
-    if (!isValidEmail(email) || typeof password !== 'string' || password.length === 0 || password.length > 128) {
+    if (typeof password !== 'string' || password.length === 0 || password.length > 128) {
       return res.status(401).json({ message: "Invalid credentials", error: "Invalid credentials" });
     }
 
@@ -944,13 +959,10 @@ const verifyOtpCode = async (plainCode, storedHash) => {
 };
 
 // 🚀 2FA FORGOT PASSWORD STEP 1: Verify user account & send 6-digit 2FA email code
-app.post('/api/auth/forgot-password/request', authLimiter, async (req, res) => {
+app.post('/api/auth/forgot-password/request', validateAuthEmailFormat, authLimiter, async (req, res) => {
   const genericSuccessMsg = "If an account exists with that email, a 6-digit 2FA verification code has been sent.";
   try {
     const { email } = req.body;
-    if (!isValidEmail(email)) {
-      return res.status(400).json({ message: "Please enter a valid account email address." });
-    }
     const cleanEmail = email.trim().toLowerCase();
 
     const user = await User.findOne({

@@ -581,29 +581,31 @@ function injectAuthModal() {
       
       <div id="loginSection">
         <h2 style="margin-bottom: 20px; font-family: 'Syncopate', sans-serif; text-transform: uppercase; font-size: 20px; color: var(--text-main);">Garage Access</h2>
-        <form id="loginForm">
-          <input type="email" id="loginEmail" placeholder="Email" required style="width: 100%; padding: 14px; margin-bottom: 15px; background: var(--bg-hover); color: var(--text-main); border: 1px solid var(--border-subtle); border-radius: 4px; font-family: 'Rajdhani', sans-serif; font-size: 16px;" />
-          <input type="password" id="loginPassword" placeholder="Password" required style="width: 100%; padding: 14px; margin-bottom: 10px; background: var(--bg-hover); color: var(--text-main); border: 1px solid var(--border-subtle); border-radius: 4px; font-family: 'Rajdhani', sans-serif; font-size: 16px;" />
+        <form id="loginForm" novalidate>
+          <input type="email" id="loginEmail" placeholder="Email" required autocomplete="email" style="width: 100%; padding: 14px; margin-bottom: 15px; background: var(--bg-hover); color: var(--text-main); border: 1px solid var(--border-subtle); border-radius: 4px; font-family: 'Rajdhani', sans-serif; font-size: 16px;" />
+          <div id="loginEmailFeedback" aria-live="polite" style="display: none; font-size: 13px; margin: -10px 0 12px 0; line-height: 1.4;"></div>
+          <input type="password" id="loginPassword" placeholder="Password" required autocomplete="current-password" style="width: 100%; padding: 14px; margin-bottom: 10px; background: var(--bg-hover); color: var(--text-main); border: 1px solid var(--border-subtle); border-radius: 4px; font-family: 'Rajdhani', sans-serif; font-size: 16px;" />
           <div style="text-align: right; margin-bottom: 15px;">
             <a href="javascript:void(0)" id="openForgotPasswordLink" style="color: var(--accent); text-decoration: none; font-size: 0.9em; font-weight: 700;">Forgot Password?</a>
           </div>
           <button type="submit" class="btn-primary" style="width: 100%; padding: 14px; background: transparent; border: 2px solid var(--accent); color: var(--accent); font-family: 'Syncopate', sans-serif; font-weight: 700; text-transform: uppercase; cursor: pointer; border-radius: 0;">Ignition (Login)</button>
         </form>
         <p style="margin-top: 15px; font-size: 0.9em; text-align: center; color: var(--text-muted);">
-          No keys? <a href="javascript:void(0)" onclick="document.getElementById('loginSection').style.display='none'; document.getElementById('forgotPasswordSection').style.display='none'; document.getElementById('registerSection').style.display='block';" style="color: var(--accent); text-decoration: none; font-weight: bold;">Register here</a>
+          No keys? <a href="javascript:void(0)" onclick="if(window.clearAuthEmailFeedback) window.clearAuthEmailFeedback(); document.getElementById('loginSection').style.display='none'; document.getElementById('forgotPasswordSection').style.display='none'; document.getElementById('registerSection').style.display='block';" style="color: var(--accent); text-decoration: none; font-weight: bold;">Register here</a>
         </p>
       </div>
 
       <div id="registerSection" style="display: none;">
         <h2 style="margin-bottom: 20px; font-family: 'Syncopate', sans-serif; text-transform: uppercase; font-size: 20px; color: var(--text-main);">Join the Crew</h2>
-        <form id="registerForm">
-          <input type="text" id="regName" placeholder="Full Name" required style="width: 100%; padding: 14px; margin-bottom: 15px; background: var(--bg-hover); color: var(--text-main); border: 1px solid var(--border-subtle); border-radius: 4px; font-family: 'Rajdhani', sans-serif; font-size: 16px;" />
-          <input type="email" id="regEmail" placeholder="Email" required style="width: 100%; padding: 14px; margin-bottom: 15px; background: var(--bg-hover); color: var(--text-main); border: 1px solid var(--border-subtle); border-radius: 4px; font-family: 'Rajdhani', sans-serif; font-size: 16px;" />
-          <input type="password" id="regPassword" placeholder="Password" required style="width: 100%; padding: 14px; margin-bottom: 15px; background: var(--bg-hover); color: var(--text-main); border: 1px solid var(--border-subtle); border-radius: 4px; font-family: 'Rajdhani', sans-serif; font-size: 16px;" />
+        <form id="registerForm" novalidate>
+          <input type="text" id="regName" placeholder="Full Name" required autocomplete="name" style="width: 100%; padding: 14px; margin-bottom: 15px; background: var(--bg-hover); color: var(--text-main); border: 1px solid var(--border-subtle); border-radius: 4px; font-family: 'Rajdhani', sans-serif; font-size: 16px;" />
+          <input type="email" id="regEmail" placeholder="Email" required autocomplete="email" style="width: 100%; padding: 14px; margin-bottom: 15px; background: var(--bg-hover); color: var(--text-main); border: 1px solid var(--border-subtle); border-radius: 4px; font-family: 'Rajdhani', sans-serif; font-size: 16px;" />
+          <div id="regEmailFeedback" aria-live="polite" style="display: none; font-size: 13px; margin: -10px 0 12px 0; line-height: 1.4;"></div>
+          <input type="password" id="regPassword" placeholder="Password" required autocomplete="new-password" style="width: 100%; padding: 14px; margin-bottom: 15px; background: var(--bg-hover); color: var(--text-main); border: 1px solid var(--border-subtle); border-radius: 4px; font-family: 'Rajdhani', sans-serif; font-size: 16px;" />
           <button type="submit" class="btn-primary" style="width: 100%; padding: 14px; background: transparent; border: 2px solid var(--accent); color: var(--accent); font-family: 'Syncopate', sans-serif; font-weight: 700; text-transform: uppercase; cursor: pointer; border-radius: 0;">Create Profile</button>
         </form>
         <p style="margin-top: 15px; font-size: 0.9em; text-align: center; color: var(--text-muted);">
-          Already in the crew? <a href="javascript:void(0)" onclick="document.getElementById('registerSection').style.display='none'; document.getElementById('forgotPasswordSection').style.display='none'; document.getElementById('loginSection').style.display='block';" style="color: var(--accent); text-decoration: none; font-weight: bold;">Login here</a>
+          Already in the crew? <a href="javascript:void(0)" onclick="if(window.clearAuthEmailFeedback) window.clearAuthEmailFeedback(); document.getElementById('registerSection').style.display='none'; document.getElementById('forgotPasswordSection').style.display='none'; document.getElementById('loginSection').style.display='block';" style="color: var(--accent); text-decoration: none; font-weight: bold;">Login here</a>
         </p>
       </div>
 
@@ -743,28 +745,210 @@ async function initAuth() {
     };
   }
   
+  const STRICT_EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$/;
+  const EMAIL_DOMAIN_TYPOS = {
+    'gmaill.com': 'gmail.com',
+    'gmial.com': 'gmail.com',
+    'gmal.com': 'gmail.com',
+    'gmai.com': 'gmail.com',
+    'gmail.co': 'gmail.com',
+    'yaho.com': 'yahoo.com',
+    'yahooo.com': 'yahoo.com',
+    'hotnail.com': 'hotmail.com',
+    'hotmal.com': 'hotmail.com',
+    'outlok.com': 'outlook.com',
+    'icloud.co': 'icloud.com'
+  };
+
+  function isValidAuthEmail(email) {
+    if (typeof email !== 'string') return false;
+    const trimmed = email.trim();
+    if (trimmed.length < 5 || trimmed.length > 254) return false;
+    if (trimmed.includes('..')) return false;
+    return STRICT_EMAIL_REGEX.test(trimmed);
+  }
+
+  function getEmailTypoSuggestion(email) {
+    if (typeof email !== 'string') return null;
+    const trimmed = email.trim();
+    const atIndex = trimmed.lastIndexOf('@');
+    if (atIndex <= 0) return null;
+    const localPart = trimmed.slice(0, atIndex);
+    const domainPart = trimmed.slice(atIndex + 1).toLowerCase();
+    const correctedDomain = EMAIL_DOMAIN_TYPOS[domainPart];
+    if (!correctedDomain) return null;
+    return {
+      suggestion: `${localPart}@${correctedDomain}`,
+      correctedDomain
+    };
+  }
+
+  function clearEmailFeedback(inputEl, feedbackEl) {
+    if (inputEl) inputEl.style.borderColor = 'var(--border-subtle)';
+    if (feedbackEl) {
+      feedbackEl.style.display = 'none';
+      feedbackEl.innerHTML = '';
+    }
+  }
+
+  function showEmailFormatError(inputEl, feedbackEl, message = 'Please enter a valid email address') {
+    if (inputEl) inputEl.style.borderColor = '#e74c3c';
+    if (feedbackEl) {
+      feedbackEl.style.display = 'block';
+      feedbackEl.style.color = '#e74c3c';
+      feedbackEl.textContent = message;
+    }
+  }
+
+  function showEmailTypoWarning(inputEl, feedbackEl, suggestion) {
+    if (inputEl) inputEl.style.borderColor = '#f39c12';
+    if (!feedbackEl) return;
+
+    feedbackEl.style.display = 'block';
+    feedbackEl.style.color = '#f39c12';
+    feedbackEl.innerHTML = '';
+
+    const prefix = document.createTextNode('Did you mean ');
+    const fixBtn = document.createElement('button');
+    fixBtn.type = 'button';
+    fixBtn.textContent = suggestion;
+    fixBtn.style.cssText = 'background: none; border: none; padding: 0; color: var(--accent); font-weight: 700; text-decoration: underline; cursor: pointer; font-family: inherit; font-size: inherit;';
+    fixBtn.addEventListener('click', () => {
+      if (inputEl) {
+        inputEl.value = suggestion;
+        delete inputEl.dataset.acknowledgedTypo;
+        clearEmailFeedback(inputEl, feedbackEl);
+        inputEl.focus();
+      }
+    });
+
+    const qMark = document.createTextNode('? ');
+    const keepBtn = document.createElement('button');
+    keepBtn.type = 'button';
+    keepBtn.textContent = 'Keep anyway';
+    keepBtn.style.cssText = 'background: none; border: none; padding: 0; margin-left: 6px; color: var(--text-muted); font-size: 12px; text-decoration: underline; cursor: pointer; font-family: inherit;';
+    keepBtn.addEventListener('click', () => {
+      if (inputEl) {
+        inputEl.dataset.acknowledgedTypo = inputEl.value.trim().toLowerCase();
+      }
+      clearEmailFeedback(inputEl, feedbackEl);
+    });
+
+    feedbackEl.appendChild(prefix);
+    feedbackEl.appendChild(fixBtn);
+    feedbackEl.appendChild(qMark);
+    feedbackEl.appendChild(keepBtn);
+  }
+
+  function attachAuthEmailValidation(inputId, feedbackId) {
+    const inputEl = document.getElementById(inputId);
+    const feedbackEl = document.getElementById(feedbackId);
+    if (!inputEl || !feedbackEl) return;
+
+    inputEl.addEventListener('blur', () => {
+      const val = inputEl.value.trim();
+      if (!val) {
+        clearEmailFeedback(inputEl, feedbackEl);
+        return;
+      }
+      if (!isValidAuthEmail(val)) {
+        showEmailFormatError(inputEl, feedbackEl);
+        return;
+      }
+      const typo = getEmailTypoSuggestion(val);
+      if (typo && val.toLowerCase() !== inputEl.dataset.acknowledgedTypo) {
+        showEmailTypoWarning(inputEl, feedbackEl, typo.suggestion);
+        return;
+      }
+      clearEmailFeedback(inputEl, feedbackEl);
+    });
+
+    inputEl.addEventListener('input', () => {
+      const val = inputEl.value.trim().toLowerCase();
+      if (inputEl.dataset.acknowledgedTypo && val !== inputEl.dataset.acknowledgedTypo) {
+        delete inputEl.dataset.acknowledgedTypo;
+      }
+      if (!val || isValidAuthEmail(val)) {
+        const typo = getEmailTypoSuggestion(val);
+        if (!typo || val === inputEl.dataset.acknowledgedTypo) {
+          clearEmailFeedback(inputEl, feedbackEl);
+        }
+      }
+    });
+  }
+
+  function validateEmailBeforeSubmit(inputId, feedbackId) {
+    const inputEl = document.getElementById(inputId);
+    const feedbackEl = document.getElementById(feedbackId);
+    if (!inputEl) return { ok: false, email: '' };
+
+    const trimmed = inputEl.value.trim();
+    if (!isValidAuthEmail(trimmed)) {
+      showEmailFormatError(inputEl, feedbackEl);
+      inputEl.focus();
+      return { ok: false, email: trimmed };
+    }
+
+    const typo = getEmailTypoSuggestion(trimmed);
+    if (typo && trimmed.toLowerCase() !== inputEl.dataset.acknowledgedTypo) {
+      showEmailTypoWarning(inputEl, feedbackEl, typo.suggestion);
+      inputEl.focus();
+      return { ok: false, email: trimmed };
+    }
+
+    clearEmailFeedback(inputEl, feedbackEl);
+    return { ok: true, email: trimmed };
+  }
+
+  window.clearAuthEmailFeedback = function() {
+    clearEmailFeedback(document.getElementById('loginEmail'), document.getElementById('loginEmailFeedback'));
+    clearEmailFeedback(document.getElementById('regEmail'), document.getElementById('regEmailFeedback'));
+  };
+
+  attachAuthEmailValidation('loginEmail', 'loginEmailFeedback');
+  attachAuthEmailValidation('regEmail', 'regEmailFeedback');
+
   const registerForm = document.getElementById("registerForm");
   if (registerForm) {
     registerForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const name = document.getElementById("regName").value;
-      const email = document.getElementById("regEmail").value;
+      const name = document.getElementById("regName").value.trim();
       const password = document.getElementById("regPassword").value;
+
+      if (!name) {
+        alert("Please enter your full name.");
+        document.getElementById("regName").focus();
+        return;
+      }
+
+      const emailCheck = validateEmailBeforeSubmit("regEmail", "regEmailFeedback");
+      if (!emailCheck.ok) return;
+
+      if (!password) {
+        alert("Please enter a password.");
+        document.getElementById("regPassword").focus();
+        return;
+      }
 
       try {
         const response = await fetch('/api/register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, email, password })
+          body: JSON.stringify({ name, email: emailCheck.email, password })
         });
         const data = await response.json();
         if (response.ok) {
           alert("Registration successful! Please login.");
+          window.clearAuthEmailFeedback();
           document.getElementById('registerSection').style.display = 'none';
           document.getElementById('loginSection').style.display = 'block';
           registerForm.reset();
         } else {
-          alert(data.message); 
+          if (response.status === 400 && data.message && data.message.toLowerCase().includes('valid email')) {
+            showEmailFormatError(document.getElementById('regEmail'), document.getElementById('regEmailFeedback'), data.message);
+          } else {
+            alert(data.message);
+          }
         }
       } catch (err) {
         console.error("Registration Error:", err);
@@ -776,14 +960,21 @@ async function initAuth() {
   if (loginForm) {
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const email = document.getElementById("loginEmail").value;
+      const emailCheck = validateEmailBeforeSubmit("loginEmail", "loginEmailFeedback");
+      if (!emailCheck.ok) return;
+
       const password = document.getElementById("loginPassword").value;
+      if (!password) {
+        alert("Please enter your password.");
+        document.getElementById("loginPassword").focus();
+        return;
+      }
 
       try {
         const response = await fetch('/api/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password })
+          body: JSON.stringify({ email: emailCheck.email, password })
         });
         const data = await response.json();
         
@@ -798,7 +989,11 @@ async function initAuth() {
               location.reload(); // Reload for normal users to update nav state
           }
         } else {
-          alert(data.message); 
+          if (response.status === 400 && data.message && data.message.toLowerCase().includes('valid email')) {
+            showEmailFormatError(document.getElementById('loginEmail'), document.getElementById('loginEmailFeedback'), data.message);
+          } else {
+            alert(data.message);
+          }
         }
       } catch (err) {
         console.error("Login Error:", err);
@@ -837,6 +1032,7 @@ async function initAuth() {
 
   window.resetAuthModalToLogin = function() {
     resetForgotPasswordUI();
+    if (window.clearAuthEmailFeedback) window.clearAuthEmailFeedback();
     if (forgotSection) forgotSection.style.display = "none";
     if (registerSection) registerSection.style.display = "none";
     if (loginSection) loginSection.style.display = "block";
