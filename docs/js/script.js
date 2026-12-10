@@ -6,6 +6,30 @@ function getCart() {
   return JSON.parse(localStorage.getItem("cart")) || [];
 }
 
+function bindModalBackdropClose(overlay, onClose) {
+  if (!overlay || overlay.dataset.backdropBound === "true") return;
+  overlay.dataset.backdropBound = "true";
+
+  let isMouseDownOnOverlay = false;
+
+  overlay.addEventListener("mousedown", (e) => {
+    isMouseDownOnOverlay = (e.target === overlay);
+  });
+
+  overlay.addEventListener("mouseup", (e) => {
+    if (isMouseDownOnOverlay && e.target === overlay) {
+      onClose();
+    }
+    isMouseDownOnOverlay = false;
+  });
+
+  document.addEventListener("mouseup", (e) => {
+    if (e.target !== overlay) {
+      isMouseDownOnOverlay = false;
+    }
+  });
+}
+
 function saveCart(cart) {
   localStorage.setItem("cart", JSON.stringify(cart));
 }
@@ -86,11 +110,8 @@ function addToCartWithPopup(name, price, image, productId = null) {
   document.getElementById("viewCartBtn").onclick = () => window.location.href = "cart.html";
   document.getElementById("continueShoppingBtn").onclick = () => modal.style.display = "none";
 
-  window.addEventListener("click", function outsideClick(e) {
-    if (e.target === modal) {
-      modal.style.display = "none";
-      window.removeEventListener("click", outsideClick);
-    }
+  bindModalBackdropClose(modal, () => {
+    modal.style.display = "none";
   });
 }
 
@@ -186,7 +207,9 @@ function proceedToCheckout() {
       modal.style.display = "flex";
       document.getElementById("modalCloseBtn").onclick = () => modal.style.display = "none";
       document.getElementById("modalShopBtn").onclick = () => window.location.href = "shop.html";
-      window.onclick = (e) => { if (e.target === modal) modal.style.display = "none"; };
+      bindModalBackdropClose(modal, () => {
+        modal.style.display = "none";
+      });
     } else {
       alert("Your cart is empty!");
     }
@@ -688,6 +711,13 @@ async function initAuth() {
   injectAuthModal(); 
   const userIcon = document.getElementById("userIcon");
   const authModal = document.getElementById("authModal");
+
+  if (authModal) {
+    bindModalBackdropClose(authModal, () => {
+      if (window.resetAuthModalToLogin) window.resetAuthModalToLogin();
+      authModal.style.display = "none";
+    });
+  }
 
   // Prevent clicking 👤 before /api/users/me resolves from navigating to non-existent login.html
   if (userIcon && authModal) {
@@ -2472,12 +2502,26 @@ document.addEventListener("click", function(e) {
             sizeErrorText.style.display = "none";
         }
     }
+});
 
-    // 3. CATCH: OUTSIDE CLICKS (Auth Modal)
+// Close active storefront modals on Escape key
+document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+
     const authModal = document.getElementById("authModal");
-    if (authModal && e.target === authModal) {
+    if (authModal && authModal.style.display !== "none" && authModal.style.display !== "") {
         if (window.resetAuthModalToLogin) window.resetAuthModalToLogin();
         authModal.style.display = "none";
+    }
+
+    const cartModal = document.getElementById("cartModal");
+    if (cartModal && cartModal.style.display !== "none" && cartModal.style.display !== "") {
+        cartModal.style.display = "none";
+    }
+
+    const emptyCartModal = document.getElementById("emptyCartModal");
+    if (emptyCartModal && emptyCartModal.style.display !== "none" && emptyCartModal.style.display !== "") {
+        emptyCartModal.style.display = "none";
     }
 });
 

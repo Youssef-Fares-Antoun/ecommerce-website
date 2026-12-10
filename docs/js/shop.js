@@ -796,7 +796,23 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   if (triggerBtn) triggerBtn.addEventListener("click", openFilterDrawer);
   if (closeBtn) closeBtn.addEventListener("click", closeFilterDrawer);
-  if (backdrop) backdrop.addEventListener("click", closeFilterDrawer);
+  if (backdrop) {
+    let isMouseDownOnBackdrop = false;
+    backdrop.addEventListener("mousedown", (e) => {
+      isMouseDownOnBackdrop = (e.target === backdrop);
+    });
+    backdrop.addEventListener("mouseup", (e) => {
+      if (isMouseDownOnBackdrop && e.target === backdrop) {
+        closeFilterDrawer();
+      }
+      isMouseDownOnBackdrop = false;
+    });
+    document.addEventListener("mouseup", (e) => {
+      if (e.target !== backdrop) {
+        isMouseDownOnBackdrop = false;
+      }
+    });
+  }
   if (applyBtn) applyBtn.addEventListener("click", closeFilterDrawer);
   if (resetBtn) {
     resetBtn.addEventListener("click", () => {

@@ -17,6 +17,35 @@ document.addEventListener("DOMContentLoaded", () => {
     if (promoForm) {
         promoForm.addEventListener("submit", createPromoCode);
     }
+
+    const productModal = document.getElementById("productModal");
+    if (productModal && productModal.dataset.backdropBound !== "true") {
+        productModal.dataset.backdropBound = "true";
+        let isMouseDownOnOverlay = false;
+
+        productModal.addEventListener("mousedown", (e) => {
+            isMouseDownOnOverlay = (e.target === productModal);
+        });
+
+        productModal.addEventListener("mouseup", (e) => {
+            if (isMouseDownOnOverlay && e.target === productModal) {
+                productModal.style.display = "none";
+            }
+            isMouseDownOnOverlay = false;
+        });
+
+        document.addEventListener("mouseup", (e) => {
+            if (e.target !== productModal) {
+                isMouseDownOnOverlay = false;
+            }
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && productModal.style.display !== "none" && productModal.style.display !== "") {
+                productModal.style.display = "none";
+            }
+        });
+    }
 });
 
 // ==========================================

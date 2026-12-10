@@ -86,11 +86,33 @@ if (typeof window.proceedToCheckout !== 'function') {
           }
         }
 
-        // 5. Close if user clicks outside the box
-        window.onclick = function(event) {
-          if (event.target === modal) {
-            modal.style.display = "none";
-          }
+        // 5. Close if user clicks directly on the backdrop (ignore text-selection drags)
+        if (modal.dataset.backdropBound !== "true") {
+          modal.dataset.backdropBound = "true";
+          let isMouseDownOnOverlay = false;
+
+          modal.addEventListener("mousedown", (event) => {
+            isMouseDownOnOverlay = (event.target === modal);
+          });
+
+          modal.addEventListener("mouseup", (event) => {
+            if (isMouseDownOnOverlay && event.target === modal) {
+              modal.style.display = "none";
+            }
+            isMouseDownOnOverlay = false;
+          });
+
+          document.addEventListener("mouseup", (event) => {
+            if (event.target !== modal) {
+              isMouseDownOnOverlay = false;
+            }
+          });
+
+          document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && modal.style.display !== "none" && modal.style.display !== "") {
+              modal.style.display = "none";
+            }
+          });
         }
       } else {
         // Fallback just in case HTML is missing
